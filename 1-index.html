@@ -1,0 +1,3848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Hook Dojo 🥋 — AI X Hook Rewriter &amp; Daily Game</title>
+  <script src="https://js.puter.com/v2/"></script>
+  <style>
+    /* =========================================================================
+     * 1. DESIGN TOKENS & DAY / NIGHT THEME VARIABLES
+     * ========================================================================= */
+    :root {
+      --bg-page: #f6f8fb;
+      --bg-surface: #ffffff;
+      --bg-surface-hover: #f1f5f9;
+      --bg-subtle: #edf2f7;
+      --bg-header: rgba(255, 255, 255, 0.90);
+      --bg-overlay: rgba(15, 23, 42, 0.56);
+
+      --border-color: #dce3ec;
+      --border-strong: #c0cddc;
+
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+
+      --emerald: #059669;
+      --emerald-bg: rgba(16, 185, 129, 0.11);
+      --emerald-border: rgba(16, 185, 129, 0.42);
+
+      --amber: #d97706;
+      --amber-bg: rgba(245, 158, 11, 0.12);
+      --amber-border: rgba(245, 158, 11, 0.42);
+
+      --rose: #e11d48;
+      --rose-bg: rgba(244, 63, 94, 0.10);
+      --rose-border: rgba(244, 63, 94, 0.38);
+
+      --blue: #2563eb;
+      --blue-bg: rgba(37, 99, 235, 0.10);
+      --blue-border: rgba(37, 99, 235, 0.36);
+
+      --purple: #7c3aed;
+      --purple-bg: rgba(124, 58, 237, 0.10);
+      --purple-border: rgba(124, 58, 237, 0.36);
+
+      --btn-primary-bg: #0f172a;
+      --btn-primary-text: #ffffff;
+      --btn-primary-hover: #1e293b;
+
+      --shimmer-base: #e2e8f0;
+      --shimmer-highlight: #f8fafc;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.07);
+      --shadow-lg: 0 18px 42px rgba(15, 23, 42, 0.14);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 9999px;
+
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #080b11;
+      --bg-surface: #101622;
+      --bg-surface-hover: #161f30;
+      --bg-subtle: #0c111b;
+      --bg-header: rgba(16, 22, 34, 0.90);
+      --bg-overlay: rgba(2, 6, 12, 0.78);
+
+      --border-color: #1e293b;
+      --border-strong: #334155;
+
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #8b9bb4;
+
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --emerald-border: rgba(16, 185, 129, 0.45);
+
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.45);
+
+      --rose: #f43f5e;
+      --rose-bg: rgba(244, 63, 94, 0.14);
+      --rose-border: rgba(244, 63, 94, 0.45);
+
+      --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.14);
+      --blue-border: rgba(59, 130, 246, 0.42);
+
+      --purple: #a78bfa;
+      --purple-bg: rgba(167, 139, 250, 0.14);
+      --purple-border: rgba(167, 139, 250, 0.42);
+
+      --btn-primary-bg: #f8fafc;
+      --btn-primary-text: #080b11;
+      --btn-primary-hover: #e2e8f0;
+
+      --shimmer-base: #162032;
+      --shimmer-highlight: #1f2d46;
+
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.30);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.38);
+      --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.58);
+    }
+
+    /* =========================================================================
+     * 2. BASE RESET & FULL-VIEWPORT SHELL
+     * ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    body {
+      min-height: 100dvh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    button, a {
+      font-family: inherit;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+
+    button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =========================================================================
+     * 3. STICKY TOP NAVIGATION BAR
+     * ========================================================================= */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      width: 100%;
+      background: var(--bg-header);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .nav-inner {
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .nav-row-primary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-icon { font-size: 22px; line-height: 1; user-select: none; }
+    .brand-title { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+
+    .daily-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+      white-space: nowrap;
+    }
+
+    .mode-switcher {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 3px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+    }
+
+    .mode-btn {
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      transition: background-color 0.16s, color 0.16s, box-shadow 0.16s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .mode-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-hud-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Prominent AI Status Pill */
+    .ai-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      background: var(--purple-bg);
+      color: var(--purple);
+      border: 1.5px solid var(--purple-border);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.14s, background-color 0.16s, border-color 0.16s;
+    }
+
+    .ai-status-pill:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+
+    .ai-status-pill.connected {
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border-color: var(--emerald-border);
+    }
+
+    .ai-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+      white-space: nowrap;
+      transition: background-color 0.16s, border-color 0.16s;
+    }
+
+    .hud-pill:hover { background: var(--bg-surface-hover); border-color: var(--border-strong); }
+    .hud-pill.streak { color: var(--amber); }
+
+    .mini-xp-bar {
+      width: 42px;
+      height: 6px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+    }
+
+    .mini-xp-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--blue), var(--emerald));
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      color: var(--text-secondary);
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      transition: background-color 0.16s, border-color 0.16s, transform 0.14s;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+      transform: translateY(-1px);
+    }
+
+    .unread-dot {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--emerald);
+      border: 2px solid var(--bg-surface);
+    }
+
+    .nav-row-secondary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .nav-row-secondary .mode-switcher { flex: 1; }
+
+    .desktop-center-switcher,
+    .desktop-hud-pills {
+      display: none;
+    }
+
+    @media (min-width: 860px) {
+      .nav-inner {
+        padding: 10px 24px;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .nav-row-primary { width: auto; flex: 1; }
+      .nav-row-secondary { display: none; }
+      .desktop-center-switcher { display: grid; }
+      .desktop-hud-pills { display: flex; align-items: center; gap: 8px; }
+    }
+
+    /* =========================================================================
+     * 4. MAIN FLUID CONTAINER & SHARED CARDS / BUTTONS
+     * ========================================================================= */
+    .main-container {
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 14px 12px calc(18px + env(safe-area-inset-bottom));
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 860px) {
+      .main-container { padding: 20px 24px 28px; }
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-md);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: var(--radius-md);
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      font-size: 14.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: var(--shadow-md);
+      transition: background-color 0.16s, transform 0.14s, opacity 0.16s;
+    }
+
+    .btn-primary:hover:not(:disabled) { background: var(--btn-primary-hover); transform: translateY(-1px); }
+    .btn-primary:active:not(:disabled) { transform: scale(0.99); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-action {
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.14s, background-color 0.16s;
+    }
+
+    .btn-action:hover { transform: translateY(-1px); }
+    .btn-action:active { transform: scale(0.98); }
+
+    .btn-emerald { background: var(--emerald); color: #ffffff; }
+    .btn-x       { background: var(--btn-primary-bg); color: var(--btn-primary-text); }
+    .btn-purple  { background: var(--purple); color: #ffffff; }
+    .btn-outline { background: var(--bg-subtle); border: 1px solid var(--border-strong); color: var(--text-primary); }
+    .btn-outline:hover { background: var(--bg-surface-hover); }
+
+    .btn-sm {
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 0.14s, transform 0.14s;
+    }
+
+    .btn-sm:hover { background: var(--bg-surface-hover); transform: translateY(-1px); }
+
+    .chip {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .chip-blue    { background: var(--blue-bg);    color: var(--blue);    border: 1px solid var(--blue-border); }
+    .chip-emerald { background: var(--emerald-bg); color: var(--emerald); border: 1px solid var(--emerald-border); }
+    .chip-amber   { background: var(--amber-bg);   color: var(--amber);   border: 1px solid var(--amber-border); }
+    .chip-rose    { background: var(--rose-bg);    color: var(--rose);    border: 1px solid var(--rose-border); }
+    .chip-purple  { background: var(--purple-bg);  color: var(--purple);  border: 1px solid var(--purple-border); }
+
+    /* =========================================================================
+     * 5. TAB 1 (DEFAULT): ✨ FIX MY POST (AI + LOCAL ENGINE)
+     * ========================================================================= */
+    .fix-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+      animation: fadeSlideUp 0.22s ease-out;
+    }
+
+    @media (min-width: 960px) {
+      .fix-grid {
+        display: grid;
+        grid-template-columns: minmax(370px, 44%) 1fr;
+        gap: 24px;
+        align-items: start;
+      }
+      .fix-left { position: sticky; top: 74px; }
+    }
+
+    .fix-left, .fix-right {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .example-chip, .tone-chip {
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      transition: all 0.15s;
+    }
+
+    .example-chip:hover, .tone-chip:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: var(--blue-bg);
+    }
+
+    .tone-chip.active {
+      background: var(--blue);
+      color: #ffffff;
+      border-color: var(--blue);
+    }
+
+    .fix-textarea {
+      width: 100%;
+      min-height: 138px;
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border-color);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14.8px;
+      line-height: 1.55;
+      resize: vertical;
+      transition: border-color 0.16s, box-shadow 0.16s;
+    }
+
+    .fix-textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px var(--blue-bg);
+    }
+
+    .fix-textarea::placeholder { color: var(--text-muted); }
+
+    /* Live SVG Score Ring + Issue Flags */
+    .orig-score-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 12px;
+      margin-bottom: 12px;
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+    }
+
+    .score-ring-wrap {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      flex-shrink: 0;
+    }
+
+    .score-ring-svg {
+      width: 54px;
+      height: 54px;
+      transform: rotate(-90deg);
+    }
+
+    .score-ring-bg {
+      fill: none;
+      stroke: var(--border-strong);
+      stroke-width: 5;
+    }
+
+    .score-ring-fg {
+      fill: none;
+      stroke: var(--emerald);
+      stroke-width: 5;
+      stroke-linecap: round;
+      stroke-dasharray: 138.23;
+      stroke-dashoffset: 138.23;
+      transition: stroke-dashoffset 0.35s ease, stroke 0.25s ease;
+    }
+
+    .score-ring-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .issue-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 5px;
+    }
+
+    .engine-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .engine-link {
+      color: var(--purple);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .cta-pair {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .fallback-launch-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .webview-banner {
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      background: var(--amber-bg);
+      border: 1.5px solid var(--amber-border);
+      font-size: 12.5px;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.45;
+    }
+
+    /* Loading Shimmer Cards */
+    .shimmer-card {
+      padding: 18px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .shimmer-line {
+      height: 14px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, var(--shimmer-base) 25%, var(--shimmer-highlight) 50%, var(--shimmer-base) 75%);
+      background-size: 200% 100%;
+      animation: shimmerMove 1.2s infinite linear;
+    }
+
+    @keyframes shimmerMove {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Inline AI Error Box */
+    .ai-error-box {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--rose-bg);
+      border: 1.5px solid var(--rose-border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rewrite-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .rewrite-card {
+      width: 100%;
+      text-align: left;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.16s, background-color 0.16s, transform 0.14s, box-shadow 0.16s;
+    }
+
+    .rewrite-card:hover {
+      border-color: var(--blue);
+      background: var(--bg-surface-hover);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .rewrite-card.selected {
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+      box-shadow: 0 0 0 2px var(--emerald-border);
+    }
+
+    .rewrite-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .option-key {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .rewrite-preview {
+      font-size: 14.8px;
+      color: var(--text-primary);
+      white-space: pre-line;
+      line-height: 1.55;
+    }
+
+    .wins-card {
+      border: 1.5px solid var(--emerald-border);
+      background: var(--bg-surface);
+      animation: fadeSlideUp 0.22s ease-out;
+    }
+
+    .glowup-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .glowup-scores {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .reasons-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .reason-row { display: flex; align-items: flex-start; gap: 8px; font-size: 13.5px; color: var(--text-secondary); line-height: 1.45; }
+
+    .reply-link-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .reply-link-url { font-family: var(--font-mono); font-size: 12px; color: var(--text-primary); word-break: break-all; }
+
+    .quick-edit-area {
+      width: 100%;
+      min-height: 110px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--blue);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      line-height: 1.55;
+      margin-bottom: 12px;
+      resize: vertical;
+    }
+
+    .action-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+
+    .history-list { display: flex; flex-direction: column; gap: 8px; max-height: 185px; overflow-y: auto; }
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+    }
+    .history-main { flex: 1; min-width: 0; text-align: left; }
+    .history-snippet { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .history-meta { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .history-del { width: 26px; height: 26px; border-radius: 6px; color: var(--text-muted); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .history-del:hover { background: var(--rose-bg); color: var(--rose); }
+
+    .mobile-sticky-bar {
+      position: sticky;
+      bottom: 0;
+      z-index: 40;
+      margin: 8px -12px calc(-18px - env(safe-area-inset-bottom));
+      padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+      background: var(--bg-header);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      animation: fadeSlideUp 0.2s ease-out;
+    }
+
+    @media (min-width: 960px) {
+      .mobile-sticky-bar { display: none !important; }
+    }
+
+    /* =========================================================================
+     * 6. TAB 2 & 3: DAILY DOJO & PRACTICE ARENA
+     * ========================================================================= */
+    .mobile-status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .round-label { font-family: var(--font-mono); font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
+    .stepper-pills { display: flex; align-items: center; gap: 6px; }
+
+    .step-pill {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+    }
+
+    .step-pill.current { border-color: var(--blue); color: var(--text-primary); box-shadow: 0 0 0 2px var(--blue-bg); }
+    .step-pill.done { background: transparent; border-color: transparent; font-size: 18px; }
+
+    .gameplay-grid { display: flex; flex-direction: column; gap: 14px; flex: 1; }
+    .left-col, .right-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .desktop-status-panel, .desktop-next-wrap { display: none; }
+
+    @media (min-width: 960px) {
+      .mobile-status-strip { display: none; }
+      .gameplay-grid { display: grid; grid-template-columns: minmax(340px, 42%) 1fr; gap: 24px; align-items: start; }
+      .left-col { position: sticky; top: 74px; gap: 18px; }
+      .desktop-status-panel { display: flex; flex-direction: column; gap: 14px; }
+      .desktop-next-wrap { display: block; }
+    }
+
+    .flop-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .flop-author { display: flex; align-items: center; gap: 10px; }
+    .flop-avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #10b981);
+      color: #ffffff; font-family: var(--font-mono); font-size: 13px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .flop-name { font-size: 14.5px; font-weight: 700; line-height: 1.2; }
+    .flop-handle { font-size: 12px; color: var(--text-muted); }
+    .flop-body { font-size: 15.5px; white-space: pre-line; line-height: 1.58; margin-bottom: 14px; }
+    .flop-metrics {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      padding-top: 12px; border-top: 1px solid var(--border-color);
+      font-family: var(--font-mono); font-size: 12px; color: var(--text-muted);
+    }
+
+    .xp-track { width: 100%; height: 10px; border-radius: var(--radius-pill); background: var(--bg-subtle); border: 1px solid var(--border-color); overflow: hidden; }
+    .xp-fill { height: 100%; width: 0%; border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--blue), var(--emerald)); transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    .option-card {
+      width: 100%; min-height: 64px; text-align: left; padding: 16px 18px;
+      border-radius: var(--radius-md); background: var(--bg-surface);
+      border: 1.5px solid var(--border-color); box-shadow: var(--shadow-sm);
+      display: flex; align-items: flex-start; gap: 14px;
+      transition: background-color 0.16s, border-color 0.16s, transform 0.14s, opacity 0.2s;
+    }
+
+    .option-card:not(.locked):hover { background: var(--bg-surface-hover); border-color: var(--blue); transform: translateY(-2px); }
+    .option-card.locked { cursor: default; }
+    .option-card.reveal-strong { border-color: var(--emerald); background: var(--emerald-bg); }
+    .option-card.reveal-mid    { border-color: var(--amber);   background: var(--amber-bg); }
+    .option-card.reveal-weak   { border-color: var(--rose);    background: var(--rose-bg); }
+    .option-card.dimmed        { opacity: 0.55; }
+    .option-text { font-size: 15px; white-space: pre-line; line-height: 1.55; }
+    .option-badges { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+
+    .breakdown-card { border-radius: var(--radius-md); padding: 15px 18px; border: 1.5px solid var(--border-color); background: var(--bg-surface); animation: fadeSlideUp 0.22s ease-out; }
+    .breakdown-card.is-strong { border-color: var(--emerald-border); background: var(--emerald-bg); }
+    .breakdown-card.is-mid    { border-color: var(--amber-border);   background: var(--amber-bg); }
+    .breakdown-card.is-weak   { border-color: var(--rose-border);    background: var(--rose-bg); }
+
+    /* Results Screen */
+    .results-grid { display: flex; flex-direction: column; gap: 18px; flex: 1; animation: fadeSlideUp 0.24s ease-out; }
+    @media (min-width: 960px) {
+      .results-grid { display: grid; grid-template-columns: minmax(360px, 44%) 1fr; gap: 24px; align-items: start; }
+    }
+    .results-left { display: flex; flex-direction: column; gap: 15px; text-align: center; }
+    .res-score-big { font-family: var(--font-mono); font-size: 52px; font-weight: 800; line-height: 1; }
+    .res-score-big span { font-size: 22px; color: var(--text-muted); }
+    .res-emojis { font-size: 32px; letter-spacing: 8px; user-select: none; }
+    .res-stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .stat-box { padding: 11px 8px; border-radius: var(--radius-md); background: var(--bg-subtle); border: 1px solid var(--border-color); text-align: center; }
+    .stat-val { font-family: var(--font-mono); font-size: 18px; font-weight: 800; }
+    .stat-lbl { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .share-text-box {
+      text-align: left; padding: 12px 14px; border-radius: var(--radius-md);
+      background: var(--bg-subtle); border: 1px solid var(--border-color);
+      font-family: var(--font-mono); font-size: 12.5px; white-space: pre-wrap; line-height: 1.55; user-select: all;
+    }
+    .share-btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .canvas-preview-wrap { width: 100%; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-color); background: var(--bg-subtle); aspect-ratio: 1200 / 630; }
+    #share-canvas { width: 100%; height: 100%; display: block; }
+
+    /* =========================================================================
+     * 7. MODALS (CONNECT AI + ACHIEVEMENTS), INPUTS, TOASTS & FOOTER
+     * ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-overlay);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+      animation: fadeIn 0.16s ease-out;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 600px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-lg);
+      animation: popIn 0.2s ease-out;
+    }
+
+    .trust-banner {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.45;
+    }
+
+    .connect-card {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border-color);
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .connect-card.primary {
+      border-color: var(--purple-border);
+      background: linear-gradient(180deg, var(--purple-bg), var(--bg-subtle));
+    }
+
+    .connect-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .connect-card-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .connect-card-desc {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .advanced-toggle {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-strong);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .advanced-toggle:hover {
+      color: var(--text-primary);
+      border-color: var(--blue);
+    }
+
+    .advanced-body {
+      margin-top: 10px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+    }
+
+    .provider-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .provider-tab {
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      transition: all 0.15s;
+    }
+
+    .provider-tab.active {
+      background: var(--blue);
+      color: #ffffff;
+      border-color: var(--blue);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .field-input, .field-select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border-color);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .field-input:focus, .field-select:focus {
+      outline: none;
+      border-color: var(--blue);
+    }
+
+    .ai-test-status {
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+    }
+
+    .ai-test-status.ok  { background: var(--emerald-bg); color: var(--emerald); border: 1px solid var(--emerald-border); }
+    .ai-test-status.err { background: var(--rose-bg);    color: var(--rose);    border: 1px solid var(--rose-border); }
+    .ai-test-status.info { background: var(--blue-bg);   color: var(--blue);    border: 1px solid var(--blue-border); }
+
+    .ach-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 14px 0 18px; }
+    @media (min-width: 520px) { .ach-grid { grid-template-columns: 1fr 1fr; } }
+
+    .ach-card { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: var(--radius-md); background: var(--bg-subtle); border: 1px solid var(--border-color); }
+    .ach-card.locked { opacity: 0.52; filter: grayscale(0.75); }
+    .ach-card.unlocked { border-color: var(--emerald-border); background: var(--emerald-bg); }
+    .ach-icon { width: 38px; height: 38px; border-radius: 10px; background: var(--bg-surface); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+
+    .btn-danger { padding: 8px 12px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 700; background: var(--rose-bg); color: var(--rose); border: 1px solid var(--rose-border); }
+    .btn-danger:hover { background: var(--rose); color: #ffffff; }
+
+    .xp-float {
+      position: fixed; pointer-events: none; z-index: 260;
+      font-family: var(--font-mono); font-size: 15px; font-weight: 800;
+      padding: 5px 12px; border-radius: var(--radius-pill); color: #ffffff;
+      box-shadow: var(--shadow-md); animation: floatUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .confetti-piece { position: fixed; width: 8px; height: 8px; border-radius: 2px; pointer-events: none; z-index: 250; animation: confettiFall 0.95s cubic-bezier(0.2, 0.8, 0.3, 1) forwards; }
+
+    .toast-stack { position: fixed; bottom: 20px; right: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 300; pointer-events: none; }
+    .toast {
+      background: var(--bg-surface); border: 1px solid var(--emerald-border); color: var(--text-primary);
+      padding: 10px 14px; border-radius: var(--radius-md); box-shadow: var(--shadow-lg);
+      font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px;
+      animation: fadeSlideUp 0.22s ease-out;
+    }
+
+    .app-footer {
+      width: 100%; max-width: 1360px; margin: 0 auto;
+      padding: 14px 16px calc(18px + env(safe-area-inset-bottom));
+      text-align: center; font-family: var(--font-mono); font-size: 12px;
+      color: var(--text-muted); border-top: 1px solid var(--border-color);
+    }
+
+    .app-footer a { color: var(--text-primary); text-decoration: underline; text-underline-offset: 3px; }
+
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes popIn { 0% { opacity: 0; transform: scale(0.92); } 70% { transform: scale(1.02); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes floatUp { 0% { opacity: 0; transform: translate(-50%, 0) scale(0.85); } 20% { opacity: 1; transform: translate(-50%, -14px) scale(1.05); } 100% { opacity: 0; transform: translate(-50%, -56px) scale(0.95); } }
+    @keyframes confettiFall { 0% { opacity: 1; transform: translate(0, 0) rotate(0deg); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); } }
+  </style>
+</head>
+<body>
+
+  <!-- STICKY TOP NAVIGATION BAR -->
+  <header class="top-nav">
+    <div class="nav-inner">
+      <div class="nav-row-primary">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">🥋</span>
+          <span class="brand-title">Hook Dojo</span>
+          <span class="daily-badge" id="nav-daily-badge">#1</span>
+        </div>
+
+        <!-- Desktop 3-Tab Switcher -->
+        <div class="mode-switcher desktop-center-switcher" role="tablist" aria-label="App Mode">
+          <button type="button" class="mode-btn active" data-mode="fix">✨ Fix My Post</button>
+          <button type="button" class="mode-btn" data-mode="daily">🎯 Daily Dojo</button>
+          <button type="button" class="mode-btn" data-mode="practice">♾️ Practice</button>
+        </div>
+
+        <div class="nav-hud-icons">
+          <!-- Prominent Frictionless AI Status Pill -->
+          <button type="button" class="ai-status-pill" id="btn-open-ai" title="Connect Your AI (Gemini, OpenRouter, OpenAI, Claude, Browser AI)">
+            <span class="ai-dot"></span>
+            <span id="nav-ai-label">⚡ Connect AI</span>
+          </button>
+
+          <div class="desktop-hud-pills">
+            <div class="hud-pill streak" title="Daily Streak">
+              <span>🔥</span><span id="nav-streak-d">0</span>
+            </div>
+            <button type="button" class="hud-pill" id="nav-belt-btn-d" title="Dojo Belt &amp; XP">
+              <span id="nav-belt-emoji-d">⬜</span>
+              <span id="nav-xp-d">0 XP</span>
+              <span class="mini-xp-bar"><span class="mini-xp-fill" id="nav-xp-fill-d"></span></span>
+            </button>
+          </div>
+
+          <button type="button" class="icon-btn" id="btn-achievements" aria-label="Achievements" title="Achievements &amp; Stats">
+            🏆<span class="unread-dot hidden" id="ach-unread-dot"></span>
+          </button>
+          <button type="button" class="icon-btn" id="btn-sound" aria-label="Toggle Sound" title="Toggle Sound (M)">🔊</button>
+          <button type="button" class="icon-btn" id="btn-theme" aria-label="Toggle Theme" title="Toggle Day/Night (T)">🌙</button>
+        </div>
+      </div>
+
+      <!-- Mobile Row 2 -->
+      <div class="nav-row-secondary">
+        <div class="mode-switcher" role="tablist" aria-label="App Mode Mobile">
+          <button type="button" class="mode-btn active" data-mode="fix">✨ Fix Post</button>
+          <button type="button" class="mode-btn" data-mode="daily">🎯 Daily</button>
+          <button type="button" class="mode-btn" data-mode="practice">♾️ Practice</button>
+        </div>
+        <div class="hud-pill streak">🔥 <span id="nav-streak-m">0</span></div>
+        <button type="button" class="hud-pill" id="nav-belt-btn-m">
+          <span id="nav-belt-emoji-m">⬜</span>
+          <span id="nav-xp-m">0 XP</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="main-container">
+
+    <!-- ==================== TAB 1 (DEFAULT): ✨ FIX MY POST ==================== -->
+    <section id="view-fix" class="fix-grid">
+      <!-- LEFT PANEL -->
+      <div class="fix-left">
+        <div class="card">
+          <div class="section-head">
+            <h1 class="section-title">✨ Paste Rough Tweet or Raw Thoughts</h1>
+            <span style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted);" id="fix-char-count">0 chars</span>
+          </div>
+
+          <!-- 3 Quick-Fill Indie-Hacker Examples -->
+          <div class="chip-row">
+            <span style="font-size:11.5px;color:var(--text-muted);font-weight:600;">Examples:</span>
+            <button type="button" class="example-chip" data-example="launch">🚀 Rough launch tweet</button>
+            <button type="button" class="example-chip" data-example="bug">🐛 Messy bug rant</button>
+            <button type="button" class="example-chip" data-example="milestone">📈 Boring milestone</button>
+          </div>
+
+          <textarea
+            id="fix-input"
+            class="fix-textarea"
+            placeholder="Paste your rough tweet OR raw messy notes...&#10;&#10;Example: spent 6 hours fixing a weird stripe webhook bug in prod, turns out it was a trailing space in my .env file"
+            spellcheck="true"
+          ></textarea>
+
+          <!-- Compact Tone/Angle Selector -->
+          <div class="chip-row" style="margin-top:10px;margin-bottom:0;">
+            <span style="font-size:11.5px;color:var(--text-muted);font-weight:600;">Angle:</span>
+            <button type="button" class="tone-chip active" data-tone="Build in Public">Build in Public</button>
+            <button type="button" class="tone-chip" data-tone="Builder Story">Builder Story</button>
+            <button type="button" class="tone-chip" data-tone="Hot Take">Hot Take</button>
+            <button type="button" class="tone-chip" data-tone="Punchy Value">Punchy Value</button>
+          </div>
+
+          <!-- Live Original Tweet Score (0-100 SVG Ring + Issue Flags) -->
+          <div class="orig-score-card">
+            <div class="score-ring-wrap">
+              <svg class="score-ring-svg" viewBox="0 0 54 54">
+                <circle class="score-ring-bg" cx="27" cy="27" r="22"></circle>
+                <circle class="score-ring-fg" id="orig-ring-fg" cx="27" cy="27" r="22"></circle>
+              </svg>
+              <div class="score-ring-text" id="orig-score-val">—</div>
+            </div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:12.5px;font-weight:800;color:var(--text-primary);">Original Tweet Pre-Flight Score</div>
+              <div class="issue-chips" id="orig-issue-chips">
+                <span style="font-size:11.5px;color:var(--text-muted);">Type or paste above to diagnose reach issues.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Engine Badge -->
+          <div class="engine-banner">
+            <span id="active-engine-text">Instant Local Mode — <button type="button" class="engine-link" id="btn-inline-connect">Connect AI</button> for custom thought-to-post</span>
+          </div>
+
+          <!-- Primary CTA + Zero-Key Copy Dojo Prompt -->
+          <div class="cta-pair">
+            <button type="button" class="btn-primary" id="btn-generate">
+              <span id="btn-generate-lbl">✨ Generate 3 Better Options</span>
+            </button>
+            <button type="button" class="btn-action btn-outline" id="btn-copy-prompt" title="Copy engineered Hook Dojo prompt to paste into Gemini/ChatGPT web chat">
+              <span>📋</span><span id="btn-copy-prompt-lbl">Copy Prompt</span>
+            </button>
+          </div>
+
+          <!-- 1-Tap Mobile Fallback Toolbar -->
+          <div class="fallback-launch-row">
+            <button type="button" class="btn-sm" id="btn-launch-chatgpt" style="justify-content:center;padding:8px 10px;">
+              <span>💬 Open in ChatGPT ↗</span>
+            </button>
+            <button type="button" class="btn-sm" id="btn-launch-gemini" style="justify-content:center;padding:8px 10px;">
+              <span>✨ Copy &amp; Open Gemini ↗</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Recent Rewrites Saved Locally -->
+        <div class="card">
+          <div class="section-head" style="margin-bottom:8px;">
+            <span class="section-title">📂 Recent Rewrites</span>
+            <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);" id="history-count">0 saved</span>
+          </div>
+          <div class="history-list" id="history-list"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL -->
+      <div class="fix-right">
+        <!-- Empty State -->
+        <div class="card empty-state" id="fix-empty-state">
+          <div style="font-size:40px;line-height:1;">🥋</div>
+          <div style="font-size:17px;font-weight:800;">Turn Rough Thoughts into Scroll-Stopping X Posts</div>
+          <p style="font-size:13.5px;color:var(--text-muted);max-width:440px;">
+            Paste a weak tweet or messy notes on the left. Works instantly with our built-in local engine—or click <strong>⚡ Connect AI</strong> in the header for 1-click OpenRouter OAuth, Gemini, OpenAI, Claude, or Chrome Browser AI.
+          </p>
+        </div>
+
+        <!-- Animated Loading Shimmer Cards (While AI Generates) -->
+        <div id="fix-shimmer-wrap" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="section-head" style="margin-bottom:0;">
+            <span class="section-title" id="shimmer-status-title">⚡ AI is crafting 3 dev-native hooks...</span>
+          </div>
+          <div class="shimmer-card">
+            <div class="shimmer-line" style="width:38%;"></div>
+            <div class="shimmer-line" style="width:94%;"></div>
+            <div class="shimmer-line" style="width:76%;"></div>
+          </div>
+          <div class="shimmer-card">
+            <div class="shimmer-line" style="width:44%;"></div>
+            <div class="shimmer-line" style="width:90%;"></div>
+            <div class="shimmer-line" style="width:68%;"></div>
+          </div>
+          <div class="shimmer-card">
+            <div class="shimmer-line" style="width:34%;"></div>
+            <div class="shimmer-line" style="width:92%;"></div>
+            <div class="shimmer-line" style="width:82%;"></div>
+          </div>
+        </div>
+
+        <!-- Inline AI Error Fallback Box -->
+        <div id="ai-error-box" class="ai-error-box hidden">
+          <div style="font-size:13.5px;font-weight:800;color:var(--rose);">⚠ AI Generation Failed</div>
+          <div style="font-size:12.5px;color:var(--text-secondary);" id="ai-error-msg">Could not reach provider.</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-sm" id="btn-retry-ai">🔄 Retry AI</button>
+            <button type="button" class="btn-sm" id="btn-fallback-local">⚡ Use Local Engine</button>
+            <button type="button" class="btn-sm" id="btn-fix-ai-settings">⚙️ AI Settings</button>
+          </div>
+        </div>
+
+        <!-- Generated 3 Options -->
+        <div id="fix-options-wrap" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="section-head" style="margin-bottom:0;">
+            <span class="section-title" id="options-source-title">▸ Step 2: Choose Your Favorite Option</span>
+            <span style="font-family:var(--font-mono);font-size:11.5px;color:var(--text-muted);">Keys 1 / 2 / 3</span>
+          </div>
+          <div class="rewrite-list" id="rewrite-list"></div>
+        </div>
+
+        <!-- "Why This Version Wins on X" + Direct Post Card -->
+        <div class="card wins-card hidden" id="wins-card">
+          <div class="section-head">
+            <span class="section-title">🏆 Why This Version Wins on X</span>
+            <button type="button" class="btn-sm" id="btn-toggle-edit">✏️ Quick Edit</button>
+          </div>
+
+          <div class="glowup-banner">
+            <span style="font-size:13px;font-weight:700;">Before → After Glow-Up</span>
+            <div class="glowup-scores">
+              <span id="glow-before" style="color:var(--rose);">38</span>
+              <span style="color:var(--text-muted);font-size:15px;">→</span>
+              <span id="glow-after" style="color:var(--emerald);">94/100</span>
+            </div>
+          </div>
+
+          <div class="reasons-list" id="wins-reasons"></div>
+
+          <!-- Extracted URL Reminder Box -->
+          <div class="reply-link-box hidden" id="reply-link-box">
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:11.5px;font-weight:800;color:var(--amber);margin-bottom:2px;">🔗 Reply Link Ready (Avoids X Link Penalty)</div>
+              <div class="reply-link-url" id="reply-link-url"></div>
+            </div>
+            <button type="button" class="btn-sm" id="btn-copy-link">📋 Copy Link</button>
+          </div>
+
+          <!-- Optional Quick-Edit Textarea -->
+          <textarea id="quick-edit-area" class="quick-edit-area hidden"></textarea>
+
+          <!-- Primary Direct X Post CTA -->
+          <button type="button" class="btn-primary" id="btn-post-direct-x" style="background:var(--emerald);color:#ffffff;">
+            <span>𝕏 Post Directly on X → (+25 XP)</span>
+          </button>
+
+          <div class="action-row-2">
+            <button type="button" class="btn-action btn-outline" id="btn-copy-chosen">
+              <span>📋</span><span id="btn-copy-chosen-lbl">Copy Text</span>
+            </button>
+            <button type="button" class="btn-action btn-outline" id="btn-save-glowup-png">
+              <span>🖼️</span><span>Save Glow-Up PNG</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile Sticky Direct Post Bar -->
+      <div class="mobile-sticky-bar hidden" id="fix-mobile-sticky">
+        <button type="button" class="btn-primary" id="btn-post-direct-x-m" style="background:var(--emerald);color:#ffffff;">
+          <span>𝕏 Post Directly on X → (+25 XP)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2 & 3: DAILY DOJO / PRACTICE ==================== -->
+    <section id="view-game" class="hidden">
+      <div class="mobile-status-strip">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="round-label" id="m-round-label">Round 1 / 3</span>
+          <span class="chip chip-blue" id="m-cat-chip">Shipping</span>
+          <span class="chip chip-amber hidden" id="m-combo-chip">🔥 2x</span>
+        </div>
+        <div class="stepper-pills" id="m-stepper"></div>
+      </div>
+
+      <div class="gameplay-grid">
+        <div class="left-col">
+          <article class="card">
+            <div class="flop-header">
+              <div class="flop-author">
+                <div class="flop-avatar" id="flop-avatar">AC</div>
+                <div>
+                  <div class="flop-name" id="flop-name">Alex Chen</div>
+                  <div class="flop-handle" id="flop-handle">@alexships · Just now</div>
+                </div>
+              </div>
+              <span class="chip chip-rose">⚠ Low Reach</span>
+            </div>
+            <p class="flop-body" id="flop-body"></p>
+            <div class="flop-metrics" id="flop-metrics"></div>
+          </article>
+
+          <aside class="card desktop-status-panel">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span style="font-size:26px;" id="d-belt-emoji">⬜</span>
+                <div>
+                  <div style="font-size:15px;font-weight:800;" id="d-belt-name">White Belt</div>
+                  <div style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted);" id="d-belt-xp">0 / 100 XP</div>
+                </div>
+              </div>
+              <span class="chip chip-blue" id="d-cat-chip">Shipping</span>
+            </div>
+            <div class="xp-track"><div class="xp-fill" id="d-xp-fill"></div></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding-top:8px;border-top:1px solid var(--border-color);">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="round-label" id="d-round-label">Round 1 / 3</span>
+                <span class="chip chip-amber hidden" id="d-combo-chip">🔥 2x</span>
+              </div>
+              <div class="stepper-pills" id="d-stepper"></div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="right-col">
+          <div class="section-head" style="margin-bottom:0;">
+            <span class="section-title">▸ Pick the strongest rewrite to save this post</span>
+            <span style="font-family:var(--font-mono);font-size:11.5px;color:var(--text-muted);">Keys 1 / 2 / 3 · Enter Next</span>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px;" id="options-list"></div>
+
+          <div class="breakdown-card hidden" id="breakdown-card">
+            <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:12px;font-weight:800;margin-bottom:6px;">
+              <span id="breakdown-title">🥋 Dojo Breakdown</span>
+              <span id="breakdown-xp">+35 XP</span>
+            </div>
+            <p style="font-size:14px;line-height:1.55;" id="breakdown-text"></p>
+          </div>
+
+          <div class="desktop-next-wrap hidden" id="desktop-next-wrap">
+            <button type="button" class="btn-primary" id="btn-next-d">
+              <span id="btn-next-label-d">Next Round</span> <span>→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mobile-sticky-bar hidden" id="game-mobile-sticky">
+        <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:12px;font-weight:700;">
+          <span id="m-sticky-result">🟩 Strong Hook!</span>
+          <span id="m-sticky-xp" style="color:var(--emerald);">+35 XP</span>
+        </div>
+        <button type="button" class="btn-primary" id="btn-next-m">
+          <span id="btn-next-label-m">Next Round</span> <span>→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== DAILY / PRACTICE RESULTS VIEW ==================== -->
+    <section id="view-results" class="results-grid hidden">
+      <div class="card results-left">
+        <div>
+          <div style="font-family:var(--font-mono);font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--emerald);" id="res-eyebrow">Daily Dojo Complete</div>
+          <h2 style="font-size:26px;font-weight:800;" id="res-rank">Algorithm Sensei</h2>
+        </div>
+
+        <div class="res-score-big"><span id="res-score" style="font-size:inherit;color:inherit;">100</span><span>/100</span></div>
+        <div class="res-emojis" id="res-emojis">🟩🟩🟩</div>
+
+        <div class="res-stats-row">
+          <div class="stat-box"><div class="stat-val" id="res-xp" style="color:var(--emerald);">+130</div><div class="stat-lbl">XP Earned</div></div>
+          <div class="stat-box"><div class="stat-val" id="res-streak" style="color:var(--amber);">1</div><div class="stat-lbl">Streak 🔥</div></div>
+          <div class="stat-box"><div class="stat-val" id="res-belt">⬜</div><div class="stat-lbl" id="res-belt-name">White Belt</div></div>
+        </div>
+
+        <pre class="share-text-box" id="share-text-box"></pre>
+
+        <div class="share-btn-grid">
+          <button type="button" class="btn-action btn-emerald" id="btn-copy"><span>📋</span><span id="btn-copy-label">Copy Result</span></button>
+          <a href="#" target="_blank" rel="noopener noreferrer" class="btn-action btn-x" id="btn-post-x"><span>𝕏</span><span>Post on X</span></a>
+          <button type="button" class="btn-action btn-outline" id="btn-download-png"><span>🖼️</span><span>Download PNG</span></button>
+          <button type="button" class="btn-action btn-outline" id="btn-play-endless"><span>♾️</span><span id="btn-endless-label">Play Practice</span></button>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;padding-top:12px;border-top:1px solid var(--border-color);font-family:var(--font-mono);font-size:12px;color:var(--text-muted);" id="countdown-row">
+          <span>Next Daily Dojo in</span>
+          <span style="font-size:14px;font-weight:800;color:var(--text-primary);" id="countdown-time">00:00:00</span>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card">
+          <div class="section-head" style="margin-bottom:10px;">
+            <span style="font-size:13px;font-weight:700;color:var(--text-secondary);">🖼️ Live Share Card Preview (1200×630)</span>
+            <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">Matches active theme</span>
+          </div>
+          <div class="canvas-preview-wrap">
+            <canvas id="share-canvas" width="1200" height="630"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <canvas id="glowup-canvas" width="1200" height="630" class="hidden"></canvas>
+  </main>
+
+  <footer class="app-footer">
+    Built for indie hackers • 100% client-side (zero backend) • <a href="https://x.com/sandipbuilds11" target="_blank" rel="noopener noreferrer">Follow @sandipbuilds11</a>
+  </footer>
+
+  <!-- ==================== FRICTIONLESS "⚡ CONNECT AI" MODAL ==================== -->
+  <div class="modal-backdrop hidden" id="modal-ai" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title">
+    <div class="modal-panel">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <h2 style="font-size:18px;font-weight:800;" id="ai-modal-title">⚡ Connect Your AI (1-Click)</h2>
+        <button type="button" class="icon-btn" id="btn-close-ai" aria-label="Close">✕</button>
+      </div>
+
+      <div class="trust-banner">
+        <span>🔒</span>
+        <span><strong>Zero copy-pasting API keys.</strong> Sign in with 1 click—100% client-side, zero backend, and your session stays in your browser.</span>
+      </div>
+
+      <!-- Auto-Detected Sandboxed / In-App WebView Banner -->
+      <div class="webview-banner hidden" id="webview-warning-banner">
+        <span>⚠️</span>
+        <span>You're viewing this in an in-app browser or preview where login popups are blocked. Tap <strong>⋯ → Open in Chrome/Safari</strong> for 1-click AI sign-in, or use the <strong>1-Tap Gemini / ChatGPT fallback</strong> below.</span>
+      </div>
+
+      <!-- Status Message Box -->
+      <div id="ai-test-status" class="ai-test-status hidden"></div>
+
+      <!-- 1. PRIMARY CARD: Puter.js (1-Click, Free / No API Key) -->
+      <div class="connect-card primary">
+        <div class="connect-card-head">
+          <div class="connect-card-title">⚡ Continue with Puter <span class="chip chip-emerald">Recommended</span></div>
+          <span class="chip chip-purple hidden" id="puter-connected-badge">✓ Connected</span>
+        </div>
+        <p class="connect-card-desc">
+          1-click sign-in unlocks <strong>Gemini 2.5 Flash</strong>, <strong>GPT-4o Mini</strong>, and <strong>Claude 3.5 Sonnet</strong> with zero API keys (User-Pays free tier).
+        </p>
+
+        <div>
+          <label class="field-label" for="puter-model">AI Model</label>
+          <select id="puter-model" class="field-select" style="margin-bottom:0;">
+            <option value="gemini-2.5-flash">Gemini 2.5 Flash (gemini-2.5-flash)</option>
+            <option value="gpt-4o-mini">GPT-4o Mini (gpt-4o-mini)</option>
+            <option value="claude-3-5-sonnet">Claude 3.5 Sonnet (claude-3-5-sonnet)</option>
+          </select>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-primary" id="btn-connect-puter" style="background:var(--purple);color:#ffffff;flex:1;">
+            <span id="btn-connect-puter-lbl">⚡ Continue with Puter (1-Click, No Key)</span>
+          </button>
+          <button type="button" class="btn-danger hidden" id="btn-signout-puter">Sign Out</button>
+        </div>
+      </div>
+
+      <!-- 1-Tap Mobile Fallback Card (Works in Any WebView / Preview) -->
+      <div class="connect-card">
+        <div class="connect-card-head">
+          <div class="connect-card-title">📱 1-Tap Gemini / ChatGPT Fallback</div>
+          <span class="chip chip-emerald">Zero Login</span>
+        </div>
+        <p class="connect-card-desc">
+          Works everywhere (including X in-app browser &amp; previews). Wraps your current draft in the Hook Dojo prompt and opens your AI app directly.
+        </p>
+        <div class="fallback-launch-row" style="margin-top:0;">
+          <button type="button" class="btn-action btn-outline" id="btn-modal-chatgpt" style="padding:9px 10px;font-size:12.5px;">
+            <span>💬 Open in ChatGPT ↗</span>
+          </button>
+          <button type="button" class="btn-action btn-outline" id="btn-modal-gemini" style="padding:9px 10px;font-size:12.5px;">
+            <span>✨ Copy &amp; Open Gemini ↗</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. SECONDARY CARD: OpenRouter (1-Click PKCE OAuth) -->
+      <div class="connect-card">
+        <div class="connect-card-head">
+          <div class="connect-card-title">🔑 Continue with OpenRouter</div>
+          <span class="chip chip-blue">1-Click OAuth</span>
+        </div>
+        <p class="connect-card-desc">
+          Authenticate via PKCE OAuth and return straight to Hook Dojo—no manual key pasting.
+        </p>
+        <div>
+          <label class="field-label" for="or-model">OpenRouter Model</label>
+          <select id="or-model" class="field-select" style="margin-bottom:0;">
+            <option value="google/gemini-2.0-flash-001">google/gemini-2.0-flash-001 (Fast &amp; Cheap)</option>
+            <option value="openai/gpt-4o-mini">openai/gpt-4o-mini</option>
+            <option value="anthropic/claude-3.5-haiku">anthropic/claude-3.5-haiku</option>
+            <option value="meta-llama/llama-3.3-70b-instruct:free">meta-llama/llama-3.3-70b-instruct:free</option>
+          </select>
+        </div>
+        <button type="button" class="btn-primary" id="btn-openrouter-oauth">
+          <span>🔑 Continue with OpenRouter (1-Click OAuth)</span>
+        </button>
+      </div>
+
+      <!-- 3. AUTO-DETECTED BADGE: Chrome Built-in Browser AI -->
+      <div class="connect-card hidden" id="browser-ai-card">
+        <div class="connect-card-head">
+          <div class="connect-card-title">🧠 Free Browser AI Detected</div>
+          <span class="chip chip-emerald">On-Device</span>
+        </div>
+        <p class="connect-card-desc">
+          Your browser supports Chrome's built-in on-device AI (<code>LanguageModel</code>). Zero login, zero keys.
+        </p>
+        <button type="button" class="btn-primary" id="btn-enable-browser-ai" style="background:var(--emerald);color:#ffffff;">
+          <span>🧠 Use Free Browser AI</span>
+        </button>
+      </div>
+
+      <!-- 4. COLLAPSED ACCORDION: Advanced Manual API Key -->
+      <button type="button" class="advanced-toggle" id="btn-toggle-advanced" aria-expanded="false">
+        <span>Advanced: Paste Manual API Key</span>
+        <span id="advanced-chevron">▾</span>
+      </button>
+
+      <div class="advanced-body hidden" id="advanced-body">
+        <div class="provider-tabs" role="tablist">
+          <button type="button" class="provider-tab active" data-provider="gemini">Google Gemini</button>
+          <button type="button" class="provider-tab" data-provider="openai">OpenAI</button>
+          <button type="button" class="provider-tab" data-provider="claude">Claude</button>
+        </div>
+
+        <!-- Manual Gemini -->
+        <div id="pane-gemini" class="provider-pane">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+            <span style="font-size:12px;color:var(--text-muted);">Stored only in localStorage.</span>
+            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="btn-sm" style="color:var(--blue);border-color:var(--blue-border);">Get Gemini Key ↗</a>
+          </div>
+          <label class="field-label" for="gem-model">Model</label>
+          <select id="gem-model" class="field-select">
+            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+          </select>
+          <label class="field-label" for="gem-key">Gemini API Key</label>
+          <input type="password" id="gem-key" class="field-input" placeholder="AIzaSy..." autocomplete="off" />
+          <button type="button" class="btn-primary" id="btn-test-gemini">Test &amp; Connect Gemini</button>
+        </div>
+
+        <!-- Manual OpenAI -->
+        <div id="pane-openai" class="provider-pane hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+            <span style="font-size:12px;color:var(--text-muted);">Stored only in localStorage.</span>
+            <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer" class="btn-sm" style="color:var(--blue);border-color:var(--blue-border);">Get OpenAI Key ↗</a>
+          </div>
+          <label class="field-label" for="oai-model">Model</label>
+          <select id="oai-model" class="field-select">
+            <option value="gpt-4o-mini">gpt-4o-mini</option>
+            <option value="gpt-4.1-mini">gpt-4.1-mini</option>
+            <option value="gpt-4o">gpt-4o</option>
+          </select>
+          <label class="field-label" for="oai-key">OpenAI API Key</label>
+          <input type="password" id="oai-key" class="field-input" placeholder="sk-..." autocomplete="off" />
+          <button type="button" class="btn-primary" id="btn-test-openai">Test &amp; Connect OpenAI</button>
+        </div>
+
+        <!-- Manual Claude -->
+        <div id="pane-claude" class="provider-pane hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+            <span style="font-size:12px;color:var(--text-muted);">Direct browser CORS header enabled.</span>
+            <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer" class="btn-sm" style="color:var(--blue);border-color:var(--blue-border);">Get Claude Key ↗</a>
+          </div>
+          <label class="field-label" for="claude-model">Model</label>
+          <select id="claude-model" class="field-select">
+            <option value="claude-3-5-haiku-latest">claude-3-5-haiku-latest</option>
+            <option value="claude-3-7-sonnet-latest">claude-3-7-sonnet-latest</option>
+          </select>
+          <label class="field-label" for="claude-key">Anthropic API Key</label>
+          <input type="password" id="claude-key" class="field-input" placeholder="sk-ant-..." autocomplete="off" />
+          <button type="button" class="btn-primary" id="btn-test-claude">Test &amp; Connect Claude</button>
+        </div>
+      </div>
+
+      <!-- Footer: Revert to Local Engine / Disconnect -->
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-color);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn-sm" id="btn-use-local-engine">⚡ Use Instant Local Engine</button>
+        <button type="button" class="btn-danger" id="btn-disconnect-ai">Disconnect AI</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ACHIEVEMENTS & STATS MODAL ==================== -->
+  <div class="modal-backdrop hidden" id="modal-ach" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-panel">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <h2 style="font-size:18px;font-weight:800;" id="modal-title">🏆 Dojo Achievements &amp; Stats</h2>
+        <button type="button" class="icon-btn" id="btn-close-modal" aria-label="Close">✕</button>
+      </div>
+
+      <div class="res-stats-row" style="grid-template-columns: repeat(4, 1fr);">
+        <div class="stat-box"><div class="stat-val" id="mod-xp">0</div><div class="stat-lbl">Total XP</div></div>
+        <div class="stat-box"><div class="stat-val" id="mod-shipped">0</div><div class="stat-lbl">Shipped</div></div>
+        <div class="stat-box"><div class="stat-val" id="mod-dailies">0</div><div class="stat-lbl">Dailies</div></div>
+        <div class="stat-box"><div class="stat-val" id="mod-practice">0</div><div class="stat-lbl">Practice</div></div>
+      </div>
+
+      <div class="ach-grid" id="ach-grid"></div>
+
+      <div style="padding-top:14px;border-top:1px solid var(--border-color);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <span style="font-size:12px;color:var(--text-muted);">All data stays 100% in your browser.</span>
+        <button type="button" class="btn-danger" id="btn-reset">Reset Progress</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST STACK -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script>
+    /* =========================================================================
+     * 1. CONSTANTS, EXAMPLES, BELTS, ACHIEVEMENTS & 18 DAILY SCENARIOS
+     * ========================================================================= */
+    const EXAMPLES = {
+      launch: 'Excited to announce we just launched v1.0 of my new SaaS invoice tool on Product Hunt! Check it out here: https://myinvoiceapp.io #saas #indiehackers #buildinpublic #launch',
+      bug: 'spent 6 hours debugging a weird stripe webhook bug in prod, turns out it was 1 trailing space in my .env file and I lost $340 in failed renewals before noticing',
+      milestone: 'We just hit $500 MRR today! Thank you so much to everyone who supported us on this journey. Link in bio to try it out! #buildinpublic #saas'
+    };
+
+    const WEAK_OPENERS = [
+      /^excited to announce\s*(that\s*)?/i,
+      /^thrilled to share\s*(that\s*)?/i,
+      /^proud to announce\s*(that\s*)?/i,
+      /^just wanted to share\s*(that\s*)?/i,
+      /^hey guys,?\s*/i,
+      /^hey everyone,?\s*/i,
+      /^hey devs,?\s*/i,
+      /^check out my\s*/i,
+      /^today i\s*/i,
+      /^we just\s*/i,
+      /^just pushed\s*/i,
+      /^just launched\s*/i,
+      /^in today'?s fast[- ]paced world,?\s*/i
+    ];
+
+    const SLOP_PHRASES = [
+      'excited to announce', 'thrilled to share', 'proud to announce',
+      'just wanted to share', 'in today\'s fast-paced', 'game changer',
+      'revolutionary', 'check it out here', 'link in bio'
+    ];
+
+    const BELTS = [
+      { name: 'White Belt',  emoji: '⬜', minXp: 0 },
+      { name: 'Yellow Belt', emoji: '🟨', minXp: 100 },
+      { name: 'Orange Belt', emoji: '🟧', minXp: 250 },
+      { name: 'Green Belt',  emoji: '🟢', minXp: 450 },
+      { name: 'Blue Belt',   emoji: '🔵', minXp: 700 },
+      { name: 'Purple Belt', emoji: '🟣', minXp: 1000 },
+      { name: 'Brown Belt',  emoji: '🟤', minXp: 1400 },
+      { name: 'Black Belt',  emoji: '⬛', minXp: 2000 }
+    ];
+
+    const ACHIEVEMENTS = [
+      { id: 'ai_sensei',       icon: '⚡', name: 'AI Sensei',         desc: 'Connect an AI provider or run an AI rewrite.' },
+      { id: 'shipped_it',      icon: '🚀', name: 'Shipped It',        desc: 'Post an 80+ tweet directly to X.' },
+      { id: 'first_blood',     icon: '🥋', name: 'First Blood',       desc: 'Complete your first Daily or Practice run.' },
+      { id: 'perfect_100',     icon: '💯', name: 'Perfect 100',       desc: 'Score 100/100 in a 3-round Dojo run.' },
+      { id: 'streak_3',        icon: '🔥', name: '3-Day Streak',      desc: 'Hit a 3-day Daily Dojo streak.' },
+      { id: 'endless_grinder', icon: '♾️', name: 'Practice Grinder',  desc: 'Complete 3 Practice runs.' }
+    ];
+
+    const SCENARIOS = [
+      { id: 1, category: 'Shipping', author: 'Alex Chen', handle: '@alexships', initials: 'AC', views: 19, replies: 0, reposts: 0, likes: 1,
+        flop: 'Just pushed v1.4 of my SaaS! Added dark mode, fixed some bugs, and improved performance. Check it out here: https://my-saas.io #indiehackers #buildinpublic #saas',
+        options: [
+          { type: 'strong', text: 'Users told me my app burned their retinas at 2 AM.\n\nSpent 6 hours refactoring 42 components for true dark mode.\n\nShipped v1.4—and page load dropped 38% too.\n\nDrop your favorite dark UI below 👇', why: 'Opens with a relatable pain point, uses concrete numbers (6h, 42 components, 38%), avoids external link throttling, and invites replies.' },
+          { type: 'mid', text: 'Shipped v1.4 today! Dark mode is finally live and the app feels much faster now. Let me know what you think.', why: 'Clean and avoids hashtag spam, but lacks a scroll-stopping hook or concrete numbers.' },
+          { type: 'weak', text: 'Excited to announce v1.4 is officially live! In today’s fast-paced world, UX matters more than ever. 🚀🔥 #SaaS #Tech', why: 'Classic AI slop opener ("Excited to announce"). Devs scroll past corporate fluff instantly.' }
+        ]
+      },
+      { id: 2, category: 'Bug Story', author: 'Maya Patel', handle: '@mayacodes', initials: 'MP', views: 24, replies: 0, reposts: 0, likes: 1,
+        flop: 'Spent all day debugging a weird Stripe webhook issue in production. Finally fixed it! Always check your environment variables guys.',
+        options: [
+          { type: 'strong', text: 'I lost $340 in failed renewals because of 1 trailing space in my .env file.\n\nStripe webhooks silently failed for 48 hours.\n\nHere is the 3-line startup check I added so it never happens again:', why: 'Real financial stakes ($340), a painful dev-relatable mistake, and a curiosity gap that earns bookmarks.' },
+          { type: 'mid', text: 'Reminder to double-check your Stripe webhook secrets in production. Just lost half a day to a silly env var bug.', why: 'Relatable PSA, but without real stakes or a concrete takeaway it rarely sparks replies.' },
+          { type: 'weak', text: 'Debugging is hard! Today I learned a valuable lesson about environment variables. Never give up! 💪 #webdev #coding', why: 'Vague motivational filler with hashtag spam and zero actionable detail.' }
+        ]
+      },
+      { id: 3, category: 'MRR Milestone', author: 'Liam Brooks', handle: '@liambuilds', initials: 'LB', views: 31, replies: 0, reposts: 0, likes: 2,
+        flop: 'We just hit $500 MRR! Thank you so much to everyone who supported us on this journey. Link in bio to try it!',
+        options: [
+          { type: 'strong', text: 'It took 11 months to make my first $100 MRR.\n\nIt took 19 days to go from $100 to $500 MRR.\n\nThe only thing I changed: I deleted the free tier and doubled prices.\n\nHappy to share the exact landing page tweaks if helpful.', why: 'Sharp contrast (11 months vs 19 days) + counter-intuitive lesson (deleting free tier). Huge bookmark magnet.' },
+          { type: 'mid', text: 'Just crossed $500 MRR on my side project! Raising prices really helped this month. Next goal: $1,000 MRR.', why: 'Honest milestone, but misses the story arc. People care about *how* you got the number.' },
+          { type: 'weak', text: 'Thrilled to share a huge milestone: $500 MRR! Hard work pays off! Visit https://myapp.com #MRR #Grind', why: 'External URL in the main tweet tanks X reach, and "Thrilled to share" reads like LinkedIn.' }
+        ]
+      },
+      { id: 4, category: 'Pricing', author: 'Samira K.', handle: '@samiradev', initials: 'SK', views: 12, replies: 0, reposts: 0, likes: 0,
+        flop: 'Thinking about changing my pricing from $9/mo to $19/mo. What do you guys think? Is $19 too expensive for a dev tool?',
+        options: [
+          { type: 'strong', text: 'At $9/mo, customers sent me 15 support emails a week.\n\nAt $29/mo, customers sent me 0 support emails and churn dropped in half.\n\nCheap pricing doesn’t just hurt revenue—it attracts the hardest users.', why: 'Memorable before/after contrast that challenges a common founder fear and sparks debate.' },
+          { type: 'mid', text: 'Raised my SaaS price from $9 to $29/mo recently and conversions didn’t drop. Don’t underprice your work.', why: 'Good insight, but a bit dry. The support-email contrast is what makes it shareable.' },
+          { type: 'weak', text: 'Pricing is one of the most important decisions for any SaaS founder. Should you charge $9 or $19? 👇 #pricing #saas', why: 'Reads like a generic textbook question with no personal skin in the game.' }
+        ]
+      },
+      { id: 5, category: 'Launch Day', author: 'Devon Ross', handle: '@devonships', initials: 'DR', views: 17, replies: 0, reposts: 0, likes: 1,
+        flop: 'We are live on Product Hunt today!! Please support us and leave an upvote, it would mean the world: https://producthunt.com/posts/mytool #Launch',
+        options: [
+          { type: 'strong', text: 'I built a free tool in 4 days because I was tired of paying $29/mo to format JSON.\n\nNo login. Runs 100% in your browser.\n\nJust launched on Product Hunt—link in the reply if you want to roast it.', why: 'Clear value prop in line 1, zero-friction hook ("No login"), and moves the link to the reply to avoid reach penalties.' },
+          { type: 'mid', text: 'Launched my new browser-based JSON tool on Product Hunt today. Would love your feedback—link in the replies!', why: 'Smart to put the link in replies, but doesn’t explain *why* anyone should care right now.' },
+          { type: 'weak', text: 'Today is the big day! We are LIVE on Product Hunt! Go smash that upvote button: https://producthunt.com 🚀🚀', why: 'Begging for upvotes + external link in main post is the fastest way to get 15 views.' }
+        ]
+      },
+      { id: 6, category: 'Beta Testers', author: 'Noah Lin', handle: '@noahbuilds', initials: 'NL', views: 9, replies: 0, reposts: 0, likes: 0,
+        flop: 'Looking for beta testers for my new productivity app! Please DM me if you want to try it out for free.',
+        options: [
+          { type: 'strong', text: 'I need 5 solo devs who hate writing changelogs.\n\nI built a CLI that turns your git commits into release notes in 3 seconds.\n\nFree lifetime access if you break it this week. Reply "CLI" and I’ll DM you.', why: 'Hyper-specific target ("5 solo devs"), clear 3-second benefit, scarcity, and a frictionless 1-word reply trigger.' },
+          { type: 'mid', text: 'Looking for a few devs to beta test my git changelog CLI tool this week. Free access for early testers—reply if interested!', why: 'Decent ask, but lacks the punchy pain-point opener and specific reply call-to-action.' },
+          { type: 'weak', text: 'Excited to invite early adopters to test our revolutionary productivity platform! Sign up: https://myapp.dev/beta #Beta', why: 'Buzzword soup ("revolutionary") + external link = instant scroll-past.' }
+        ]
+      },
+      { id: 7, category: 'Post-Mortem', author: 'Chloe Park', handle: '@chloecodes', initials: 'CP', views: 27, replies: 0, reposts: 0, likes: 2,
+        flop: 'Shutting down my AI note-taking app today. Didn’t get enough traction. On to the next one!',
+        options: [
+          { type: 'strong', text: 'I spent 4 months building an AI app in stealth.\n\nTotal revenue: $0.\nTotal users: 3 (one was my mom).\n\n3 brutal mistakes I’m never repeating on my next build:', why: 'Self-deprecating humor + raw numbers + a promise of lessons learned. Post-mortems perform huge on indie X.' },
+          { type: 'mid', text: 'Shutting down my AI note app after 4 months with $0 revenue. Learned a lot about talking to users before coding.', why: 'Honest, but compresses the lesson into a cliché one-liner instead of opening a story.' },
+          { type: 'weak', text: 'Failure is just a stepping stone to success! Today I am sunsetting my project. ✨ #entrepreneur #mindset', why: 'Empty LinkedIn platitudes. Indie hackers respect raw honesty, not motivational quotes.' }
+        ]
+      },
+      { id: 8, category: 'First Sale', author: 'Omar Farooq', handle: '@omarships', initials: 'OF', views: 34, replies: 0, reposts: 0, likes: 3,
+        flop: 'Got my first paying customer today!! $15/mo. So happy right now!!',
+        options: [
+          { type: 'strong', text: 'A complete stranger just paid me $15 for code I wrote at my kitchen table.\n\nNo ads. No Product Hunt. Just 1 helpful reply in a niche subreddit.\n\nInternet money still feels like magic.', why: 'Vivid imagery ("kitchen table") + reveals the exact acquisition channel so other devs actually learn something.' },
+          { type: 'mid', text: 'Just got my first paying customer ($15/mo) from a Reddit comment! Feels amazing to finally validate the idea.', why: 'Nice and concise, but lacks the rhythmic pacing and emotional punch of the strong version.' },
+          { type: 'weak', text: 'BOOM! First sale in the books! 💰🔥 If you want a profitable SaaS, just stay consistent! #firstsale #hustle', why: 'Cringe hustle-bro tone with zero context on how the sale actually happened.' }
+        ]
+      },
+      { id: 9, category: 'Open Source', author: 'Elena Rostova', handle: '@elenadev', initials: 'ER', views: 15, replies: 0, reposts: 0, likes: 0,
+        flop: 'I open-sourced my React toast library on GitHub. Please give it a star if you like it! https://github.com/elena/toast-lib',
+        options: [
+          { type: 'strong', text: 'Every React toast library I tried was either 40KB or broke on mobile.\n\nSo I wrote a 1.8KB zero-dependency version over the weekend.\n\nMIT licensed. GitHub link in the reply 👇', why: 'Calls out a specific annoyance (40KB bloat), gives a crisp spec (1.8KB, zero-dep), and keeps the link in the reply.' },
+          { type: 'mid', text: 'Open-sourced a lightweight React toast library I built this weekend. Zero dependencies and MIT licensed. Link below.', why: 'Clean, but "lightweight" is vague compared to "1.8KB vs 40KB."' },
+          { type: 'weak', text: 'Hey devs! Just published a brand new open-source React library! Drop a star: https://github.com/elena #ReactJS #OpenSource', why: 'Link in main post + generic "Hey devs!" + hashtag spam = buried by the algorithm.' }
+        ]
+      },
+      { id: 10, category: 'Hot Take', author: 'Marcus Vance', handle: '@marcusjs', initials: 'MV', views: 29, replies: 0, reposts: 0, likes: 1,
+        flop: 'I use SQLite in production for my SaaS and it works really well. You don’t always need Postgres.',
+        options: [
+          { type: 'strong', text: 'My SaaS makes $2,400/mo on a $5 VPS running SQLite.\n\nNo Kubernetes. No microservices. No Redis.\n\nMost devs are scaling for traffic they don’t have yet.', why: 'Concrete proof ($2,400/mo on $5 VPS) + a spicy, defensible opinion that triggers instant replies from both sides.' },
+          { type: 'mid', text: 'Hot take: SQLite on a cheap VPS is more than enough for 90% of indie SaaS apps. Keep your stack simple.', why: 'Good opinion, but without personal proof it blends in with a hundred other "hot take" posts.' },
+          { type: 'weak', text: 'In the modern software landscape, choosing the right database is crucial. SQLite has many great benefits! #Database #SQLite', why: 'Sounds like a ChatGPT essay intro. Zero personality, zero tension.' }
+        ]
+      },
+      { id: 11, category: 'Landing Page', author: 'Tessa Wu', handle: '@tessaui', initials: 'TW', views: 21, replies: 0, reposts: 0, likes: 1,
+        flop: 'Redesigned my hero section today! Let me know if you prefer the old one or the new one.',
+        options: [
+          { type: 'strong', text: 'I changed 1 headline on my landing page.\n\nSignups jumped from 1.2% to 4.1% overnight.\n\nOld: "AI Workflow Automation"\nNew: "Turn messy client emails into invoices in 10 seconds"\n\nStop writing slogans. Write what it does.', why: 'Shows the exact before/after copy alongside the conversion lift. Devs bookmark concrete copywriting examples.' },
+          { type: 'mid', text: 'Rewrote my landing page headline to be more specific and signups went up 3x this week. Clarity beats cleverness.', why: 'Good lesson, but hiding the actual before/after headline robs the reader of the best part.' },
+          { type: 'weak', text: 'Just gave my website a fresh coat of paint! Design is so important for conversion rates: https://mytool.app #UIUX', why: 'Vague brag + external link penalty. Gives the reader zero reason to engage.' }
+        ]
+      },
+      { id: 12, category: 'Cold DMs', author: 'Jake Morales', handle: '@jakeships', initials: 'JM', views: 16, replies: 0, reposts: 0, likes: 0,
+        flop: 'Sent 50 cold DMs today to find beta users. Got 2 replies. Marketing is really hard.',
+        options: [
+          { type: 'strong', text: 'I sent 50 cold DMs this week.\n\n48 ignored me.\n2 booked a call and both paid.\n\nThe weird part: the 2 who bought were the only ones where I sent a 20-second Loom roasting their current setup.', why: 'Vulnerability (48 ignored) + a specific, repeatable tactic (20-second Loom). People immediately bookmark this.' },
+          { type: 'mid', text: 'Sent 50 cold DMs and got 2 paying users. Sending short Loom videos worked way better than plain text.', why: 'Solid insight, but feels rushed. Adding pacing and contrast makes it far more memorable.' },
+          { type: 'weak', text: 'Cold outreach is a numbers game! Don’t fear rejection—keep pushing and sales will come! 💯 #Sales #Marketing', why: 'Generic hustle-culture cliché with zero actionable detail.' }
+        ]
+      },
+      { id: 13, category: 'Free Tool', author: 'Priya Nair', handle: '@priyabuilds', initials: 'PN', views: 20, replies: 0, reposts: 0, likes: 1,
+        flop: 'I made a free OG image previewer on GitHub Pages. Hope someone finds it useful! https://priya.github.io/og-check',
+        options: [
+          { type: 'strong', text: 'I kept launching side projects with broken X link previews.\n\nSo I built a 1-file OG image tester:\n- Exact X mobile & desktop crop\n- Exports 1200x630 PNG\n- 100% free, zero login\n\nBookmark for your next launch (link in reply 👇)', why: 'Scannable bullets, solves a universal dev annoyance, invites a bookmark, and keeps the link in the reply.' },
+          { type: 'mid', text: 'Built a free OG image tester that runs in your browser with no login. Great for checking X cards before launch. Link below!', why: 'Clean and helpful, but lacks the personal hook and scannable feature breakdown.' },
+          { type: 'weak', text: 'Excited to share my latest free web tool! Check your Open Graph meta tags: https://priya.github.io/og-check #WebDev #SEO', why: 'AI-style opener + link in main tweet + hashtags = buried by the algorithm.' }
+        ]
+      },
+      { id: 14, category: 'Consistency', author: 'Ben Carter', handle: '@bencodes', initials: 'BC', views: 13, replies: 0, reposts: 0, likes: 1,
+        flop: 'Day 30 of building in public! Still have under 200 followers but keeping at it.',
+        options: [
+          { type: 'strong', text: '30 days of posting on X with <200 followers.\n\nWhat got 0 views: "Day 14: fixed a CSS bug."\nWhat got 10K views: showing the ugly before/after screenshot.\n\nPeople don’t follow diaries. They follow results.', why: 'Turns a boring "Day 30" update into a sharp meta-lesson every small account needs to hear.' },
+          { type: 'mid', text: 'Hit 30 days of building in public! Learned that posting screenshots gets way more views than plain text updates.', why: 'Helpful observation, but lacks the punchy contrast and quotable closing line.' },
+          { type: 'weak', text: 'Day 30 of my #buildinpublic journey! Consistency is key! Rome wasn’t built in a day. 🚀 #100DaysOfCode', why: 'Diary-style status update with clichés and hashtags. Nobody outside your circle will engage.' }
+        ]
+      },
+      { id: 15, category: 'Performance', author: 'Zoe Alvarez', handle: '@zoeships', initials: 'ZA', views: 17, replies: 0, reposts: 0, likes: 0,
+        flop: 'Optimized our database queries today and the dashboard loads way faster now. Feels good!',
+        options: [
+          { type: 'strong', text: 'Our dashboard took 6.4 seconds to load.\n\nI added 1 missing composite index.\n\nNow it loads in 42ms.\n\nBefore you rewrite your backend in Rust, run EXPLAIN ANALYZE.', why: 'Massive number contrast (6.4s → 42ms) + a funny, dev-native punchline ("Before you rewrite in Rust").' },
+          { type: 'mid', text: 'Cut our dashboard load time from 6.4s down to 42ms by adding a single database index. Always check slow queries first.', why: 'Good numbers, but misses the comedic punchline and line-break rhythm that makes it shareable.' },
+          { type: 'weak', text: 'Performance optimization is a crucial part of software engineering! Today we made our app much faster! ⚡ #SQL', why: 'Zero numbers, zero technical detail, pure corporate fluff.' }
+        ]
+      },
+      { id: 16, category: 'Page Roast', author: 'Ethan Cole', handle: '@ethandev', initials: 'EC', views: 11, replies: 0, reposts: 0, likes: 0,
+        flop: 'Can someone please review my landing page? I’m not getting any signups and don’t know why. https://myproject.dev',
+        options: [
+          { type: 'strong', text: '412 people visited my landing page this week.\n\nZero signed up.\n\nBe brutally honest—what makes you close this tab in the first 3 seconds? (Screenshot below 👇)', why: 'Specific failure metric (412 visitors, 0 signups) + invites "brutal honesty" with an image instead of a link.' },
+          { type: 'mid', text: 'My landing page isn’t converting well this week. Dropping a screenshot below—any tips on the hero section?', why: 'Using a screenshot is smart, but it lacks the emotional hook of "412 visitors, 0 signups."' },
+          { type: 'weak', text: 'Looking for feedback on my new website! Every bit of advice helps: https://myproject.dev #feedback', why: 'External link + generic ask = zero clicks. Nobody leaves X to do unpaid UX consulting.' }
+        ]
+      },
+      { id: 17, category: 'Churn', author: 'Hannah Kim', handle: '@hannahships', initials: 'HK', views: 18, replies: 0, reposts: 0, likes: 1,
+        flop: 'Lost 3 paying customers this week. Churn is really discouraging as a solo founder.',
+        options: [
+          { type: 'strong', text: '3 customers canceled on me this week.\n\nInstead of sulking, I emailed all 3 asking: "What was the exact moment you gave up?"\n\nAll 3 said onboarding took too long.\n\nI cut onboarding from 7 steps to 1 this morning.', why: 'Turns a painful moment into a decisive founder story with a clear takeaway other builders can copy.' },
+          { type: 'mid', text: 'Lost 3 customers this week because my onboarding was too complicated. Simplified it down to 1 step today.', why: 'Good lesson, but skips the human moment of actually emailing churned users.' },
+          { type: 'weak', text: 'Churn is part of the SaaS journey! Keep your head up and focus on delivering value! 💪 #SaaS #FounderLife', why: 'Empty pep-talk with no real story or actionable lesson.' }
+        ]
+      },
+      { id: 18, category: 'Tech Stack', author: 'Leo Martins', handle: '@leobuilds', initials: 'LM', views: 25, replies: 0, reposts: 0, likes: 1,
+        flop: 'Finally finished my new web tool! Built it with HTML, CSS, and vanilla JavaScript. Hosted on GitHub Pages.',
+        options: [
+          { type: 'strong', text: 'I built a web app with:\n- 0 npm packages\n- 0 build steps\n- $0/mo hosting on GitHub Pages\n\nShipped in 1 weekend. Loads in 40ms.\n\nSometimes a single index.html beats a 400MB node_modules folder.', why: 'Scannable zero-bloat specs + a cheeky dev punchline that triggers instant retweets and replies.' },
+          { type: 'mid', text: 'Shipped a new web tool this weekend using plain HTML/CSS/JS on GitHub Pages. Super fast and free to host.', why: 'Clean and honest, but misses the punchy contrast against bloated modern JS stacks.' },
+          { type: 'weak', text: 'Proud to announce my new web application! Vanilla JavaScript is still a great choice! #HTML #CSS #JavaScript', why: 'Bland announcement tone with hashtag spam.' }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+     * 2. DETERMINISTIC PRNG, WEB AUDIO SFX & THEME MANAGER
+     * ========================================================================= */
+    const EPOCH_DATE = '2026-11-01';
+    const STORAGE_KEY = 'hook_dojo_v5_state';
+    const AI_CONFIG_KEY = 'hook_dojo_v5_ai';
+    const THEME_KEY = 'hook_dojo_v5_theme';
+    const SOUND_KEY = 'hook_dojo_v5_sound';
+    const PKCE_VERIFIER_KEY = 'hook_dojo_or_pkce_verifier';
+
+    function getLocalDateStr(d = new Date()) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getYesterdayStr() {
+      const d = new Date();
+      d.setDate(d.getDate() - 1);
+      return getLocalDateStr(d);
+    }
+
+    function getPuzzleNum(dateStr) {
+      const [ey, em, ed] = EPOCH_DATE.split('-').map(Number);
+      const [cy, cm, cd] = dateStr.split('-').map(Number);
+      return Math.max(1, Math.floor((Date.UTC(cy, cm - 1, cd) - Date.UTC(ey, em - 1, ed)) / 86400000) + 1);
+    }
+
+    function hashStr(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function mulberry32(seedStr) {
+      let a = hashStr(seedStr);
+      return function () {
+        let t = (a += 0x6d2b79f5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function shuffleSeeded(arr, rng) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildRounds(seedStr) {
+      const rng = mulberry32(seedStr);
+      return shuffleSeeded(SCENARIOS, rng).slice(0, 3).map((sc, i) => ({
+        ...sc,
+        shuffled: shuffleSeeded(sc.options, mulberry32(`${seedStr}-opt-${i}`))
+      }));
+    }
+
+    // Web Audio API Synthesizer
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function loadSoundPref() {
+      try {
+        const saved = localStorage.getItem(SOUND_KEY);
+        soundEnabled = saved === null ? true : saved === 'true';
+      } catch (e) { soundEnabled = true; }
+      document.getElementById('btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
+    }
+
+    function playTone(freq, duration, type = 'sine', gainVal = 0.08, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      } catch (e) {}
+    }
+
+    const SFX = {
+      click:   () => playTone(520, 0.055, 'triangle', 0.045),
+      strong:  () => { playTone(587.33, 0.13, 'sine', 0.085, 0); playTone(880, 0.2, 'sine', 0.085, 0.075); },
+      mid:     () => playTone(440, 0.14, 'triangle', 0.065),
+      weak:    () => playTone(160, 0.2, 'sawtooth', 0.055),
+      fanfare: () => {
+        playTone(523.25, 0.13, 'sine', 0.09, 0);
+        playTone(659.25, 0.13, 'sine', 0.09, 0.08);
+        playTone(783.99, 0.15, 'sine', 0.09, 0.16);
+        playTone(1046.5, 0.3,  'sine', 0.1,  0.24);
+      }
+    };
+
+    function initTheme() {
+      let theme = 'dark';
+      try {
+        const saved = localStorage.getItem(THEME_KEY);
+        if (saved === 'light' || saved === 'dark') theme = saved;
+        else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) theme = 'light';
+      } catch (e) {}
+      applyTheme(theme, false);
+    }
+
+    function applyTheme(theme, persist = true) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('btn-theme').textContent = theme === 'dark' ? '☀️' : '🌙';
+      if (persist) {
+        try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+      }
+      if (activeResultData) drawShareCanvas(activeResultData);
+    }
+
+    function getCurrentTheme() {
+      return document.documentElement.getAttribute('data-theme') || 'dark';
+    }
+
+    /* =========================================================================
+     * 3. STATE MANAGEMENT, AI CONFIG & DOM CACHE
+     * ========================================================================= */
+    function defaultState() {
+      return {
+        xp: 0,
+        streak: 0,
+        bestStreak: 0,
+        lastDailyDate: null,
+        dailiesCompleted: 0,
+        practiceCompleted: 0,
+        postsShipped: 0,
+        rewritesHistory: [],
+        achievements: [],
+        todayResult: null
+      };
+    }
+
+    function defaultAiConfig() {
+      return { provider: 'local', apiKey: '', model: '' };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
+      } catch (e) { return defaultState(); }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function loadAiConfig() {
+      try {
+        const raw = localStorage.getItem(AI_CONFIG_KEY);
+        return raw ? { ...defaultAiConfig(), ...JSON.parse(raw) } : defaultAiConfig();
+      } catch (e) { return defaultAiConfig(); }
+    }
+
+    function saveAiConfig() {
+      try { localStorage.setItem(AI_CONFIG_KEY, JSON.stringify(aiConfig)); } catch (e) {}
+      updateAiBadges();
+    }
+
+    function getBeltInfo(xp) {
+      let current = BELTS[0], next = BELTS[1];
+      for (let i = 0; i < BELTS.length; i++) {
+        if (xp >= BELTS[i].minXp) {
+          current = BELTS[i];
+          next = BELTS[i + 1] || null;
+        }
+      }
+      const pct = next ? Math.min(100, Math.round(((xp - current.minXp) / (next.minXp - current.minXp)) * 100)) : 100;
+      return { current, next, pct };
+    }
+
+    function getActiveStreak() {
+      return (state.lastDailyDate === todayStr || state.lastDailyDate === getYesterdayStr()) ? state.streak : 0;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function copyToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    const todayStr = getLocalDateStr();
+    const todayNum = getPuzzleNum(todayStr);
+    let state = loadState();
+    let aiConfig = loadAiConfig();
+    let mode = 'fix';
+    let selectedTone = 'Build in Public';
+
+    // Fix My Post runtime state
+    let currentAnalysis = null;
+    let generatedOptions = [];
+    let selectedOptionIdx = -1;
+    let isQuickEditing = false;
+
+    // Daily / Practice runtime state
+    let rounds = [], roundIdx = 0, runScore = 0, runXp = 0, runResults = [], comboCount = 0, roundLocked = false;
+    let countdownTimer = null, activeResultData = null, resetArmed = false;
+
+    const el = {
+      navDailyBadge: document.getElementById('nav-daily-badge'),
+      btnOpenAi: document.getElementById('btn-open-ai'),
+      navAiLabel: document.getElementById('nav-ai-label'),
+      navStreakD: document.getElementById('nav-streak-d'),
+      navStreakM: document.getElementById('nav-streak-m'),
+      navBeltEmojiD: document.getElementById('nav-belt-emoji-d'),
+      navBeltEmojiM: document.getElementById('nav-belt-emoji-m'),
+      navXpD: document.getElementById('nav-xp-d'),
+      navXpM: document.getElementById('nav-xp-m'),
+      navXpFillD: document.getElementById('nav-xp-fill-d'),
+      achUnreadDot: document.getElementById('ach-unread-dot'),
+
+      // Tab 1: Fix My Post
+      viewFix: document.getElementById('view-fix'),
+      fixInput: document.getElementById('fix-input'),
+      fixCharCount: document.getElementById('fix-char-count'),
+      origRingFg: document.getElementById('orig-ring-fg'),
+      origScoreVal: document.getElementById('orig-score-val'),
+      origIssueChips: document.getElementById('orig-issue-chips'),
+      activeEngineText: document.getElementById('active-engine-text'),
+      btnGenerate: document.getElementById('btn-generate'),
+      btnGenerateLbl: document.getElementById('btn-generate-lbl'),
+      btnCopyPromptLbl: document.getElementById('btn-copy-prompt-lbl'),
+      historyCount: document.getElementById('history-count'),
+      historyList: document.getElementById('history-list'),
+      fixEmptyState: document.getElementById('fix-empty-state'),
+      fixShimmerWrap: document.getElementById('fix-shimmer-wrap'),
+      shimmerStatusTitle: document.getElementById('shimmer-status-title'),
+      aiErrorBox: document.getElementById('ai-error-box'),
+      aiErrorMsg: document.getElementById('ai-error-msg'),
+      fixOptionsWrap: document.getElementById('fix-options-wrap'),
+      optionsSourceTitle: document.getElementById('options-source-title'),
+      rewriteList: document.getElementById('rewrite-list'),
+      winsCard: document.getElementById('wins-card'),
+      glowBefore: document.getElementById('glow-before'),
+      glowAfter: document.getElementById('glow-after'),
+      winsReasons: document.getElementById('wins-reasons'),
+      replyLinkBox: document.getElementById('reply-link-box'),
+      replyLinkUrl: document.getElementById('reply-link-url'),
+      quickEditArea: document.getElementById('quick-edit-area'),
+      btnToggleEdit: document.getElementById('btn-toggle-edit'),
+      btnCopyChosenLbl: document.getElementById('btn-copy-chosen-lbl'),
+      fixMobileSticky: document.getElementById('fix-mobile-sticky'),
+      glowupCanvas: document.getElementById('glowup-canvas'),
+
+      // AI Modal
+      modalAi: document.getElementById('modal-ai'),
+      webviewWarningBanner: document.getElementById('webview-warning-banner'),
+      aiTestStatus: document.getElementById('ai-test-status'),
+      puterModel: document.getElementById('puter-model'),
+      puterConnectedBadge: document.getElementById('puter-connected-badge'),
+      btnConnectPuter: document.getElementById('btn-connect-puter'),
+      btnConnectPuterLbl: document.getElementById('btn-connect-puter-lbl'),
+      btnSignoutPuter: document.getElementById('btn-signout-puter'),
+      orModel: document.getElementById('or-model'),
+      browserAiCard: document.getElementById('browser-ai-card'),
+      btnEnableBrowserAi: document.getElementById('btn-enable-browser-ai'),
+      btnToggleAdvanced: document.getElementById('btn-toggle-advanced'),
+      advancedChevron: document.getElementById('advanced-chevron'),
+      advancedBody: document.getElementById('advanced-body'),
+      gemModel: document.getElementById('gem-model'),
+      gemKey: document.getElementById('gem-key'),
+      oaiModel: document.getElementById('oai-model'),
+      oaiKey: document.getElementById('oai-key'),
+      claudeModel: document.getElementById('claude-model'),
+      claudeKey: document.getElementById('claude-key'),
+
+      // Tab 2 & 3: Daily & Practice
+      viewGame: document.getElementById('view-game'),
+      mRoundLabel: document.getElementById('m-round-label'),
+      mCatChip: document.getElementById('m-cat-chip'),
+      mComboChip: document.getElementById('m-combo-chip'),
+      mStepper: document.getElementById('m-stepper'),
+      flopAvatar: document.getElementById('flop-avatar'),
+      flopName: document.getElementById('flop-name'),
+      flopHandle: document.getElementById('flop-handle'),
+      flopBody: document.getElementById('flop-body'),
+      flopMetrics: document.getElementById('flop-metrics'),
+      dBeltEmoji: document.getElementById('d-belt-emoji'),
+      dBeltName: document.getElementById('d-belt-name'),
+      dBeltXp: document.getElementById('d-belt-xp'),
+      dCatChip: document.getElementById('d-cat-chip'),
+      dXpFill: document.getElementById('d-xp-fill'),
+      dRoundLabel: document.getElementById('d-round-label'),
+      dComboChip: document.getElementById('d-combo-chip'),
+      dStepper: document.getElementById('d-stepper'),
+      optionsList: document.getElementById('options-list'),
+      breakdownCard: document.getElementById('breakdown-card'),
+      breakdownTitle: document.getElementById('breakdown-title'),
+      breakdownXp: document.getElementById('breakdown-xp'),
+      breakdownText: document.getElementById('breakdown-text'),
+      desktopNextWrap: document.getElementById('desktop-next-wrap'),
+      btnNextLabelD: document.getElementById('btn-next-label-d'),
+      gameMobileSticky: document.getElementById('game-mobile-sticky'),
+      mStickyResult: document.getElementById('m-sticky-result'),
+      mStickyXp: document.getElementById('m-sticky-xp'),
+      btnNextLabelM: document.getElementById('btn-next-label-m'),
+
+      // Results
+      viewResults: document.getElementById('view-results'),
+      resEyebrow: document.getElementById('res-eyebrow'),
+      resRank: document.getElementById('res-rank'),
+      resScore: document.getElementById('res-score'),
+      resEmojis: document.getElementById('res-emojis'),
+      resXp: document.getElementById('res-xp'),
+      resStreak: document.getElementById('res-streak'),
+      resBelt: document.getElementById('res-belt'),
+      resBeltName: document.getElementById('res-belt-name'),
+      shareTextBox: document.getElementById('share-text-box'),
+      btnCopyLabel: document.getElementById('btn-copy-label'),
+      btnPostX: document.getElementById('btn-post-x'),
+      btnEndlessLabel: document.getElementById('btn-endless-label'),
+      countdownRow: document.getElementById('countdown-row'),
+      countdownTime: document.getElementById('countdown-time'),
+      shareCanvas: document.getElementById('share-canvas'),
+
+      // Achievements Modal & Toasts
+      modalAch: document.getElementById('modal-ach'),
+      modXp: document.getElementById('mod-xp'),
+      modShipped: document.getElementById('mod-shipped'),
+      modDailies: document.getElementById('mod-dailies'),
+      modPractice: document.getElementById('mod-practice'),
+      achGrid: document.getElementById('ach-grid'),
+      btnReset: document.getElementById('btn-reset'),
+      toastStack: document.getElementById('toast-stack')
+    };
+
+    /* =========================================================================
+     * 4. HUD, AI BADGES, TOASTS, ACHIEVEMENTS, CONFETTI & FLOATING XP
+     * ========================================================================= */
+    function getProviderDisplayName(p) {
+      if (p === 'puter') {
+        const m = aiConfig.model || 'gemini-2.5-flash';
+        if (m.includes('gemini')) return 'Puter · Gemini';
+        if (m.includes('claude')) return 'Puter · Claude';
+        return 'Puter · GPT';
+      }
+      if (p === 'openrouter') return 'OpenRouter';
+      if (p === 'gemini') return 'Gemini';
+      if (p === 'openai') return 'OpenAI';
+      if (p === 'claude') return 'Claude';
+      if (p === 'browser') return 'Browser AI';
+      return 'Local';
+    }
+
+    function isSandboxedOrInAppBrowser() {
+      let inIframe = false;
+      try { inIframe = window.self !== window.top; } catch (e) { inIframe = true; }
+      const proto = window.location.protocol;
+      const isRestrictedProto = proto === 'blob:' || proto === 'about:' || proto === 'file:' || window.location.href === 'about:srcdoc';
+      const ua = navigator.userAgent || '';
+      const isInAppUa = /Twitter|Instagram|FBAN|FBAV|LinkedInApp|Line\/|wv\b/i.test(ua);
+      return inIframe || isRestrictedProto || isInAppUa;
+    }
+
+    function buildHumanFallbackPrompt() {
+      const raw = el.fixInput.value.trim() || '[Paste your rough tweet or thought here]';
+      return `Act as an indie-hacker X (Twitter) copywriter. Rewrite this rough thought into 3 punchy, dev-native X posts (under 280 chars, zero AI-slop like "Excited to announce", no hashtag spam, move any links to the reply).\n\nAngle: ${selectedTone}\nInput:\n"""\n${raw}\n"""\n\nGive me:\n1. Pattern Interrupt / Curiosity\n2. Builder Story / Vulnerability\n3. Punchy Value / Concrete Take\n\nFor each option, explain in 2 bullets why it wins on X.`;
+    }
+
+    function launchInChatGPT() {
+      SFX.click();
+      const promptText = buildHumanFallbackPrompt();
+      copyToClipboard(promptText);
+      showToast('💬', 'Opening ChatGPT with your Hook Dojo prompt...');
+      window.open(`https://chatgpt.com/?q=${encodeURIComponent(promptText)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function launchInGemini() {
+      SFX.click();
+      const promptText = buildHumanFallbackPrompt();
+      copyToClipboard(promptText);
+      showToast('✨', 'Prompt copied! Paste into Gemini.');
+      window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
+    }
+      if (p === 'openrouter') return 'OpenRouter';
+      if (p === 'gemini') return 'Gemini';
+      if (p === 'openai') return 'OpenAI';
+      if (p === 'claude') return 'Claude';
+      if (p === 'browser') return 'Browser AI';
+      return 'Local';
+    }
+
+    function updateAiBadges() {
+      const isConnected = aiConfig.provider && aiConfig.provider !== 'local';
+      if (isConnected) {
+        const name = getProviderDisplayName(aiConfig.provider);
+        el.btnOpenAi.classList.add('connected');
+        el.navAiLabel.textContent = `⚡ ${name}`;
+        el.activeEngineText.innerHTML = `Powered by <strong style="color:var(--emerald);">${name} ⚡</strong> · <button type="button" class="engine-link" id="btn-inline-connect">Switch AI</button>`;
+      } else {
+        el.btnOpenAi.classList.remove('connected');
+        el.navAiLabel.textContent = '⚡ Connect AI';
+        el.activeEngineText.innerHTML = `Instant Local Mode — <button type="button" class="engine-link" id="btn-inline-connect">Connect AI (1-Click)</button> for custom thought-to-post`;
+      }
+      const inlineBtn = document.getElementById('btn-inline-connect');
+      if (inlineBtn) inlineBtn.addEventListener('click', openAiModal);
+    }
+
+    function updateHud() {
+      const belt = getBeltInfo(state.xp);
+      const streak = getActiveStreak();
+      el.navDailyBadge.textContent = `#${todayNum}`;
+      el.navStreakD.textContent = streak;
+      el.navStreakM.textContent = streak;
+      el.navBeltEmojiD.textContent = belt.current.emoji;
+      el.navBeltEmojiM.textContent = belt.current.emoji;
+      el.navXpD.textContent = `${state.xp} XP`;
+      el.navXpM.textContent = `${state.xp} XP`;
+      el.navXpFillD.style.width = `${belt.pct}%`;
+
+      el.dBeltEmoji.textContent = belt.current.emoji;
+      el.dBeltName.textContent = belt.current.name;
+      el.dBeltXp.textContent = belt.next ? `${state.xp} / ${belt.next.minXp} XP to ${belt.next.name}` : `${state.xp} XP · Max Belt`;
+      el.dXpFill.style.width = `${belt.pct}%`;
+    }
+
+    function showToast(icon, text) {
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.innerHTML = `<span>${icon}</span><span>${escapeHtml(text)}</span>`;
+      el.toastStack.appendChild(t);
+      setTimeout(() => {
+        t.style.opacity = '0';
+        t.style.transform = 'translateY(6px)';
+        t.style.transition = 'opacity 0.25s, transform 0.25s';
+        setTimeout(() => t.remove(), 260);
+      }, 3000);
+    }
+
+    function unlockAchievement(id) {
+      if (state.achievements.includes(id)) return;
+      state.achievements.push(id);
+      saveState();
+      const ach = ACHIEVEMENTS.find(a => a.id === id);
+      if (ach) {
+        el.achUnreadDot.classList.remove('hidden');
+        showToast(ach.icon, `Achievement: ${ach.name}`);
+      }
+    }
+
+    function spawnConfetti(x, y, count = 24) {
+      const colors = ['#10b981', '#f59e0b', '#3b82f6', '#f43f5e', '#a855f7'];
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement('div');
+        p.className = 'confetti-piece';
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+        const dist = 55 + Math.random() * 120;
+        p.style.left = `${x}px`;
+        p.style.top = `${y}px`;
+        p.style.background = colors[i % colors.length];
+        p.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+        p.style.setProperty('--dy', `${Math.sin(angle) * dist - 30}px`);
+        p.style.setProperty('--rot', `${Math.random() * 540 - 270}deg`);
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 980);
+      }
+    }
+
+    function spawnXpFloat(x, y, text, colorVar) {
+      const f = document.createElement('div');
+      f.className = 'xp-float';
+      f.textContent = text;
+      f.style.left = `${x}px`;
+      f.style.top = `${y}px`;
+      f.style.background = colorVar;
+      document.body.appendChild(f);
+      setTimeout(() => f.remove(), 950);
+    }
+
+    function awardXp(amount, cx, cy, colorVar = 'var(--emerald)') {
+      const prevBelt = getBeltInfo(state.xp).current.name;
+      state.xp += amount;
+      const newBelt = getBeltInfo(state.xp).current;
+      saveState();
+      updateHud();
+      spawnXpFloat(cx, cy, `+${amount} XP`, colorVar);
+      if (newBelt.name !== prevBelt) {
+        SFX.fanfare();
+        showToast(newBelt.emoji, `Belt Level Up: ${newBelt.name}!`);
+        spawnConfetti(window.innerWidth / 2, window.innerHeight / 3, 36);
+      }
+    }
+
+    /* =========================================================================
+     * 5. FRICTIONLESS AI ENGINE (PKCE OAUTH + 5 PROVIDERS + JSON PARSER)
+     * ========================================================================= */
+    function base64UrlEncode(buf) {
+      return btoa(String.fromCharCode(...new Uint8Array(buf)))
+        .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    async function startOpenRouterOAuth() {
+      try {
+        const bytes = new Uint8Array(32);
+        crypto.getRandomValues(bytes);
+        const verifier = base64UrlEncode(bytes);
+        const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+        const challenge = base64UrlEncode(digest);
+
+        sessionStorage.setItem(PKCE_VERIFIER_KEY, verifier);
+        const callbackUrl = window.location.origin + window.location.pathname;
+        const authUrl = `https://openrouter.ai/auth?callback_url=${encodeURIComponent(callbackUrl)}&code_challenge=${encodeURIComponent(challenge)}&code_challenge_method=S256`;
+        window.location.href = authUrl;
+      } catch (err) {
+        setAiModalStatus('err', `Could not start OAuth: ${err.message}. You can paste your key manually below.`);
+      }
+    }
+
+    async function handleOpenRouterCallbackIfPresent() {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get('code');
+      if (!code) return;
+
+      const verifier = sessionStorage.getItem(PKCE_VERIFIER_KEY);
+      // Clean URL immediately
+      window.history.replaceState({}, document.title, window.location.pathname);
+      if (!verifier) return;
+
+      try {
+        showToast('⚡', 'Completing OpenRouter 1-Click connection...');
+        const res = await fetch('https://openrouter.ai/api/v1/auth/keys', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code, code_verifier: verifier, code_challenge_method: 'S256' })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.key) throw new Error(data.error?.message || 'OAuth key exchange failed');
+
+        sessionStorage.removeItem(PKCE_VERIFIER_KEY);
+        aiConfig = {
+          provider: 'openrouter',
+          apiKey: data.key,
+          model: el.orModel.value || 'google/gemini-2.0-flash-001'
+        };
+        saveAiConfig();
+        SFX.strong();
+        unlockAchievement('ai_sensei');
+        showToast('⚡', 'Connected to OpenRouter! AI Mode active.');
+      } catch (err) {
+        showToast('⚠️', `OpenRouter OAuth error: ${err.message}`);
+      }
+    }
+
+    function buildDojoPrompt(rawInput, tone, hasUrl) {
+      return `You are Hook Dojo, an expert indie-hacker & build-in-public X (Twitter) copywriter.
+Rewrite the user's rough tweet or raw messy thought into 3 distinct, high-performing X posts.
+
+Angle/Tone requested: ${tone}
+User's raw input:
+"""
+${rawInput}
+"""
+
+STRICT RULES:
+1. Return ONLY valid JSON with no extra text or markdown fences.
+2. Each tweet MUST be under 280 characters, use crisp line breaks for mobile readability, and have ZERO AI-slop ("Excited to announce", "In today's fast-paced world", "Game changer") and ZERO hashtag spam.
+3. ${hasUrl ? 'Do NOT include any external URL in the main tweet text; instead mention "link in reply 👇" naturally.' : 'Keep it authentic, dev-native, and punchy.'}
+4. Create 3 distinct styles:
+   - Option 1: "⚡ Pattern Interrupt / Curiosity"
+   - Option 2: "🛠️ Builder Story / Vulnerability"
+   - Option 3: "🎯 Punchy Value / Concrete Take"
+5. Include 3 short, specific "whyWins" reasons for each option explaining why it outperforms on X.
+
+JSON SCHEMA:
+{
+  "options": [
+    {
+      "style": "⚡ Pattern Interrupt / Curiosity",
+      "score": 94,
+      "text": "The rewritten tweet...",
+      "whyWins": ["Reason 1", "Reason 2", "Reason 3"]
+    }
+  ]
+}`;
+    }
+
+    function parseAiJsonSafely(rawText) {
+      let cleaned = String(rawText || '').trim();
+      cleaned = cleaned.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+      const firstBrace = cleaned.indexOf('{');
+      const lastBrace = cleaned.lastIndexOf('}');
+      if (firstBrace !== -1 && lastBrace !== -1) {
+        cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+      }
+      const parsed = JSON.parse(cleaned);
+      if (!parsed || !Array.isArray(parsed.options) || parsed.options.length < 3) {
+        throw new Error('AI returned unexpected JSON structure.');
+      }
+      const badgeClasses = ['chip-blue', 'chip-purple', 'chip-emerald'];
+      return parsed.options.slice(0, 3).map((opt, idx) => ({
+        id: `ai-${idx}`,
+        style: opt.style || ['⚡ Pattern Interrupt', '🛠️ Builder Story', '🎯 Punchy Value'][idx],
+        badgeClass: badgeClasses[idx],
+        score: Math.min(99, Math.max(85, Number(opt.score) || 93)),
+        text: String(opt.text || '').trim(),
+        whyWins: Array.isArray(opt.whyWins) && opt.whyWins.length > 0
+          ? opt.whyWins.map(String)
+          : ['Lands a strong hook above the mobile fold.', 'Strips fluff for dev-native clarity.', 'Invites natural replies from builders.']
+      }));
+    }
+
+    async function callProvider(cfg, promptText) {
+      if (cfg.provider === 'puter') {
+        if (typeof window.puter === 'undefined' || !window.puter.ai) {
+          throw new Error('Puter.js script was blocked or failed to load. Check your network/ad-blocker or use OpenRouter / 1-Tap Fallback.');
+        }
+        const model = cfg.model || 'gemini-2.5-flash';
+        const res = await window.puter.ai.chat(promptText, { model });
+        if (typeof res === 'string') return res;
+        if (res && res.message && typeof res.message.content === 'string') return res.message.content;
+        if (res && res.message && Array.isArray(res.message.content)) {
+          return res.message.content.map(c => c.text || '').join('');
+        }
+        if (res && typeof res.text === 'string') return res.text;
+        return JSON.stringify(res);
+      }
+
+      if (cfg.provider === 'gemini') {
+        const modelsToTry = [cfg.model || 'gemini-2.5-flash', 'gemini-2.0-flash'];
+        let lastErr = null;
+        for (const m of [...new Set(modelsToTry)]) {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: promptText }] }],
+              generationConfig: { responseMimeType: 'application/json', temperature: 0.7 }
+            })
+          });
+          const data = await res.json();
+          if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
+            return data.candidates[0].content.parts[0].text;
+          }
+          lastErr = new Error(data.error?.message || `Gemini HTTP ${res.status}`);
+        }
+        throw lastErr;
+      }
+
+      if (cfg.provider === 'openrouter') {
+        const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${cfg.apiKey}`,
+            'HTTP-Referer': window.location.origin,
+            'X-Title': 'Hook Dojo'
+          },
+          body: JSON.stringify({
+            model: cfg.model || 'google/gemini-2.0-flash-001',
+            messages: [{ role: 'user', content: promptText }],
+            temperature: 0.7
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || `OpenRouter HTTP ${res.status}`);
+        return data.choices?.[0]?.message?.content || '';
+      }
+
+      if (cfg.provider === 'openai') {
+        const res = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${cfg.apiKey}`
+          },
+          body: JSON.stringify({
+            model: cfg.model || 'gpt-4o-mini',
+            messages: [{ role: 'user', content: promptText }],
+            response_format: { type: 'json_object' },
+            temperature: 0.7
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || `OpenAI HTTP ${res.status}`);
+        return data.choices?.[0]?.message?.content || '';
+      }
+
+      if (cfg.provider === 'claude') {
+        const res = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-api-key': cfg.apiKey,
+            'anthropic-version': '2023-06-01',
+            'anthropic-dangerous-direct-browser-access': 'true'
+          },
+          body: JSON.stringify({
+            model: cfg.model || 'claude-3-5-haiku-latest',
+            max_tokens: 1024,
+            messages: [{ role: 'user', content: promptText }]
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || `Claude HTTP ${res.status}`);
+        return data.content?.[0]?.text || '';
+      }
+
+      if (cfg.provider === 'browser') {
+        const LM = window.LanguageModel || (window.ai && window.ai.languageModel);
+        if (!LM || typeof LM.create !== 'function') {
+          throw new Error('Chrome Built-in LanguageModel API is not available in this browser.');
+        }
+        const session = await LM.create();
+        const out = await session.prompt(promptText);
+        if (typeof session.destroy === 'function') session.destroy();
+        return out;
+      }
+
+      throw new Error('No AI provider selected.');
+    }
+
+    /* =========================================================================
+     * 6. TAB 1: LOCAL ANALYZER + REWRITER + AI ORCHESTRATOR
+     * ========================================================================= */
+    function analyzeOriginalTweet(rawText) {
+      const text = rawText.trim();
+      if (!text) return null;
+
+      let score = 68;
+      const issues = [];
+      const lower = text.toLowerCase();
+
+      const urlMatches = text.match(/https?:\/\/\S+/gi) || [];
+      const extractedUrl = urlMatches.length > 0 ? urlMatches[0] : null;
+      if (extractedUrl) {
+        score -= 22;
+        issues.push({ id: 'link', label: '🔗 Link Penalty', detail: 'Stripped external URL from main tweet to avoid X’s link throttle.' });
+      }
+
+      const hashtags = text.match(/#[a-zA-Z0-9_]+/g) || [];
+      if (hashtags.length >= 2) {
+        score -= 14;
+        issues.push({ id: 'hashtags', label: `🏷️ Hashtags (${hashtags.length})`, detail: `Removed ${hashtags.length} noisy hashtags that signal spam to the feed.` });
+      }
+
+      const hasWeakOpener = WEAK_OPENERS.some(rx => rx.test(text)) || SLOP_PHRASES.some(p => lower.includes(p));
+      if (hasWeakOpener) {
+        score -= 18;
+        issues.push({ id: 'opener', label: '🤖 Weak Opener', detail: 'Replaced corporate/AI-slop opener with a scroll-stopping hook.' });
+      }
+
+      const lines = text.split('\n').filter(l => l.trim().length > 0);
+      if (lines.length === 1 && text.length > 110) {
+        score -= 12;
+        issues.push({ id: 'wall', label: '🧱 Wall of Text', detail: 'Split dense paragraph into scannable 1-line beats for mobile readers.' });
+      }
+
+      const metrics = text.match(/(v\d+(\.\d+)?|\$\d+[\w/]*|\d+%|\d+\s?(hours?|hrs?|mins?|days?|weeks?|months?|users?|bugs?|steps?))/gi) || [];
+      if (metrics.length === 0) {
+        score -= 6;
+        issues.push({ id: 'specifics', label: '📉 Low Specifics', detail: 'Sharpened the framing so the core takeaway hits immediately.' });
+      }
+
+      let core = text
+        .replace(/https?:\/\/\S+/gi, '')
+        .replace(/#[a-zA-Z0-9_]+/g, '')
+        .replace(/check it out( here)?:?/gi, '')
+        .replace(/link in bio!?/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      WEAK_OPENERS.forEach(rx => { core = core.replace(rx, ''); });
+      core = core.replace(/^[,:\-–—\s]+/, '').trim();
+      if (!core) core = text.replace(/https?:\/\/\S+/gi, '').trim() || 'shipped a new update';
+
+      const sentences = core
+        .split(/(?<=[.!?])\s+/)
+        .map(s => s.trim().replace(/[.]+$/, ''))
+        .filter(s => s.length > 3);
+
+      const lead = sentences[0] || core;
+      const rest = sentences.slice(1);
+      const leadLower = lead.charAt(0).toLowerCase() + lead.slice(1);
+      const leadCap = lead.charAt(0).toUpperCase() + lead.slice(1);
+
+      score = Math.max(12, Math.min(82, score));
+      return { raw: text, score, issues, extractedUrl, hashtags, metrics, core, lead: leadCap, leadLower, rest };
+    }
+
+    function generateLocalRewrites(analysis) {
+      const { lead, leadLower, rest, extractedUrl, metrics } = analysis;
+      const metricNote = metrics.length > 0 ? metrics[0] : null;
+      const linkLine = extractedUrl ? '\n\nLink in the reply 👇' : '';
+
+      const opt1Lines = [
+        metricNote ? `Most builders skip this detail—here’s what happened with ${metricNote}:` : `I almost didn’t ship this today.`,
+        lead + '.',
+        rest.length > 0 ? rest[0] + '.' : 'Zero fluff, built in public from scratch.',
+        extractedUrl ? 'Full link in the reply—would love a brutal roast 👇' : 'What’s the one thing you’d change first?'
+      ];
+
+      const opt2Lines = [
+        `Real talk from the trenches: ${leadLower}.`,
+        rest.length > 0 ? `The hard part wasn’t writing the code—it was shipping it cleanly: ${rest.join('. ')}.` : 'Took way more iterations than expected, but it’s finally live.',
+        'Building in public means showing the messy middle, not just the highlight reel.' + linkLine
+      ];
+      if (!extractedUrl) opt2Lines.push('Anyone else shipping something this week?');
+
+      const bullets = [`- Shipped: ${lead}`];
+      if (rest.length > 0) rest.slice(0, 2).forEach(r => bullets.push(`- ${r.charAt(0).toUpperCase() + r.slice(1)}`));
+      else { bullets.push('- Zero bloat, built for speed'); bullets.push('- Ready to test right now'); }
+
+      const opt3Text = [
+        metricNote ? `Quick shipping update (${metricNote}):` : 'Shipping update, zero fluff:',
+        bullets.join('\n'),
+        extractedUrl ? 'Grab the link in the reply below 👇' : 'Reply with your project—I’ll check it out too 👇'
+      ].join('\n\n');
+
+      const baseReasons = analysis.issues.map(i => i.detail);
+
+      return [
+        {
+          id: 'curiosity',
+          style: '⚡ Pattern Interrupt / Curiosity',
+          badgeClass: 'chip-blue',
+          score: Math.min(97, Math.max(91, analysis.score + 42)),
+          text: opt1Lines.join('\n\n'),
+          whyWins: [...baseReasons, 'Creates an immediate open loop above the 210-character mobile fold.'].slice(0, 3)
+        },
+        {
+          id: 'story',
+          style: '🛠️ Builder Story / Vulnerability',
+          badgeClass: 'chip-purple',
+          score: Math.min(96, Math.max(90, analysis.score + 39)),
+          text: opt2Lines.join('\n\n'),
+          whyWins: [...baseReasons, 'Uses transparent indie-hacker storytelling that sparks founder replies.'].slice(0, 3)
+        },
+        {
+          id: 'proof',
+          style: '🎯 Punchy Value / Concrete Take',
+          badgeClass: 'chip-emerald',
+          score: Math.min(95, Math.max(91, analysis.score + 40)),
+          text: opt3Text,
+          whyWins: [...baseReasons, 'Scannable bullet beats let busy devs absorb your update in 2 seconds.'].slice(0, 3)
+        }
+      ];
+    }
+
+    function updateOriginalScoreLive() {
+      const raw = el.fixInput.value;
+      el.fixCharCount.textContent = `${raw.length} chars`;
+      const analysis = analyzeOriginalTweet(raw);
+      const circumference = 138.23;
+
+      if (!analysis) {
+        el.origScoreVal.textContent = '—';
+        el.origScoreVal.style.color = 'var(--text-muted)';
+        el.origRingFg.style.strokeDashoffset = circumference;
+        el.origIssueChips.innerHTML = '<span style="font-size:11.5px;color:var(--text-muted);">Type or paste above to diagnose reach issues.</span>';
+        return;
+      }
+
+      const color = analysis.score >= 70 ? 'var(--emerald)' : analysis.score >= 45 ? 'var(--amber)' : 'var(--rose)';
+      el.origScoreVal.textContent = analysis.score;
+      el.origScoreVal.style.color = color;
+      el.origRingFg.style.stroke = color;
+      el.origRingFg.style.strokeDashoffset = circumference - (analysis.score / 100) * circumference;
+
+      el.origIssueChips.innerHTML = '';
+      if (analysis.issues.length === 0) {
+        el.origIssueChips.innerHTML = '<span class="chip chip-emerald">✓ Solid base — let’s sharpen it</span>';
+      } else {
+        analysis.issues.forEach(iss => {
+          const span = document.createElement('span');
+          span.className = 'chip chip-rose';
+          span.textContent = iss.label;
+          el.origIssueChips.appendChild(span);
+        });
+      }
+    }
+
+    async function handleGenerateOptions(forceLocal = false) {
+      const raw = el.fixInput.value.trim();
+      if (!raw) {
+        showToast('⚠️', 'Paste a rough tweet or tap an example chip first!');
+        el.fixInput.focus();
+        return;
+      }
+
+      SFX.click();
+      currentAnalysis = analyzeOriginalTweet(raw);
+      selectedOptionIdx = -1;
+      isQuickEditing = false;
+
+      el.fixEmptyState.classList.add('hidden');
+      el.aiErrorBox.classList.add('hidden');
+      el.winsCard.classList.add('hidden');
+      el.fixMobileSticky.classList.add('hidden');
+
+      const useAi = !forceLocal && aiConfig.provider && aiConfig.provider !== 'local';
+
+      if (!useAi) {
+        el.fixShimmerWrap.classList.add('hidden');
+        generatedOptions = generateLocalRewrites(currentAnalysis);
+        el.optionsSourceTitle.textContent = '▸ Step 2: Choose Your Favorite Option (Instant Local)';
+        el.fixOptionsWrap.classList.remove('hidden');
+        renderGeneratedOptions();
+        return;
+      }
+
+      // AI Mode: Show animated shimmer cards
+      el.fixOptionsWrap.classList.add('hidden');
+      el.fixShimmerWrap.classList.remove('hidden');
+      el.shimmerStatusTitle.textContent = `⚡ ${getProviderDisplayName(aiConfig.provider)} is crafting 3 dev-native hooks...`;
+      el.btnGenerate.disabled = true;
+
+      try {
+        const prompt = buildDojoPrompt(raw, selectedTone, Boolean(currentAnalysis.extractedUrl));
+        const aiRaw = await callProvider(aiConfig, prompt);
+        generatedOptions = parseAiJsonSafely(aiRaw);
+
+        el.fixShimmerWrap.classList.add('hidden');
+        el.optionsSourceTitle.textContent = `▸ Step 2: Choose Your Favorite Option (⚡ ${getProviderDisplayName(aiConfig.provider)})`;
+        el.fixOptionsWrap.classList.remove('hidden');
+        renderGeneratedOptions();
+        unlockAchievement('ai_sensei');
+        SFX.strong();
+      } catch (err) {
+        el.fixShimmerWrap.classList.add('hidden');
+        el.aiErrorMsg.textContent = err.message || 'Could not reach AI provider.';
+        el.aiErrorBox.classList.remove('hidden');
+        SFX.weak();
+      } finally {
+        el.btnGenerate.disabled = false;
+      }
+    }
+
+    function renderGeneratedOptions() {
+      el.rewriteList.innerHTML = '';
+      generatedOptions.forEach((opt, idx) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `rewrite-card ${selectedOptionIdx === idx ? 'selected' : ''}`;
+        card.innerHTML = `
+          <div class="rewrite-card-head">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="option-key">${idx + 1}</span>
+              <span class="chip ${opt.badgeClass}">${escapeHtml(opt.style)}</span>
+            </div>
+            <span class="chip chip-emerald">Projected ${opt.score}/100</span>
+          </div>
+          <p class="rewrite-preview">${escapeHtml(opt.text)}</p>
+        `;
+        card.addEventListener('click', () => chooseRewriteOption(idx));
+        el.rewriteList.appendChild(card);
+      });
+    }
+
+    function chooseRewriteOption(idx) {
+      if (!generatedOptions[idx]) return;
+      selectedOptionIdx = idx;
+      isQuickEditing = false;
+      SFX.strong();
+      renderGeneratedOptions();
+
+      const chosen = generatedOptions[idx];
+      el.glowBefore.textContent = `${currentAnalysis.score}`;
+      el.glowAfter.textContent = `${chosen.score}/100`;
+
+      el.winsReasons.innerHTML = '';
+      (chosen.whyWins || []).forEach(r => {
+        const row = document.createElement('div');
+        row.className = 'reason-row';
+        row.innerHTML = `<span style="color:var(--emerald);font-weight:800;">✓</span><span>${escapeHtml(r)}</span>`;
+        el.winsReasons.appendChild(row);
+      });
+
+      if (currentAnalysis.extractedUrl) {
+        el.replyLinkBox.classList.remove('hidden');
+        el.replyLinkUrl.textContent = currentAnalysis.extractedUrl;
+      } else {
+        el.replyLinkBox.classList.add('hidden');
+      }
+
+      el.quickEditArea.value = chosen.text;
+      el.quickEditArea.classList.add('hidden');
+      el.btnToggleEdit.textContent = '✏️ Quick Edit';
+
+      el.winsCard.classList.remove('hidden');
+      el.fixMobileSticky.classList.remove('hidden');
+
+      if (window.innerWidth < 960) {
+        el.winsCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function getFinalChosenText() {
+      if (selectedOptionIdx < 0) return '';
+      return isQuickEditing ? el.quickEditArea.value.trim() : generatedOptions[selectedOptionIdx].text;
+    }
+
+    function postDirectToX(ev) {
+      const text = getFinalChosenText();
+      if (!text) return;
+
+      const cx = ev && ev.clientX ? ev.clientX : window.innerWidth / 2;
+      const cy = ev && ev.clientY ? ev.clientY : window.innerHeight / 2;
+
+      SFX.strong();
+      spawnConfetti(cx, cy, 26);
+      awardXp(25, cx, cy, 'var(--emerald)');
+
+      const afterScore = generatedOptions[selectedOptionIdx].score;
+      state.postsShipped = (state.postsShipped || 0) + 1;
+      if (!Array.isArray(state.rewritesHistory)) state.rewritesHistory = [];
+      state.rewritesHistory.unshift({
+        id: Date.now(),
+        original: currentAnalysis.raw,
+        rewritten: text,
+        beforeScore: currentAnalysis.score,
+        afterScore,
+        date: todayStr
+      });
+      state.rewritesHistory = state.rewritesHistory.slice(0, 15);
+      saveState();
+      renderHistory();
+      if (afterScore >= 80) unlockAchievement('shipped_it');
+
+      window.open(`https://x.com/intent/tweet?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function renderHistory() {
+      const list = Array.isArray(state.rewritesHistory) ? state.rewritesHistory : [];
+      el.historyCount.textContent = `${list.length} saved`;
+      el.historyList.innerHTML = '';
+
+      if (list.length === 0) {
+        el.historyList.innerHTML = '<div style="font-size:12.5px;color:var(--text-muted);padding:4px 2px;">Your shipped rewrites will appear here.</div>';
+        return;
+      }
+
+      list.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'history-item';
+        const firstLine = item.rewritten.split('\n')[0];
+        div.innerHTML = `
+          <button type="button" class="history-main" title="Reload into editor">
+            <div class="history-snippet">${escapeHtml(firstLine)}</div>
+            <div class="history-meta">${item.beforeScore} → ${item.afterScore}/100 · 🚀 ${item.date}</div>
+          </button>
+          <button type="button" class="history-del" aria-label="Delete">✕</button>
+        `;
+        div.querySelector('.history-main').addEventListener('click', () => {
+          SFX.click();
+          el.fixInput.value = item.original;
+          updateOriginalScoreLive();
+          handleGenerateOptions(false);
+        });
+        div.querySelector('.history-del').addEventListener('click', () => {
+          SFX.click();
+          state.rewritesHistory = state.rewritesHistory.filter(x => x.id !== item.id);
+          saveState();
+          renderHistory();
+        });
+        el.historyList.appendChild(div);
+      });
+    }
+
+    function downloadGlowUpPng() {
+      if (selectedOptionIdx < 0 || !currentAnalysis) return;
+      SFX.click();
+      const chosen = generatedOptions[selectedOptionIdx];
+      const ctx = el.glowupCanvas.getContext('2d');
+      const isDark = getCurrentTheme() === 'dark';
+
+      ctx.fillStyle = isDark ? '#080b11' : '#f6f8fb';
+      ctx.fillRect(0, 0, 1200, 630);
+      ctx.fillStyle = isDark ? '#101622' : '#ffffff';
+      ctx.strokeStyle = isDark ? '#1e293b' : '#dce3ec';
+      ctx.lineWidth = 3;
+      roundRect(ctx, 56, 48, 1088, 534, 28);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+      ctx.font = '800 36px Inter, -apple-system, sans-serif';
+      ctx.fillText('🥋 Hook Dojo — Tweet Glow-Up', 104, 122);
+
+      ctx.fillStyle = '#f43f5e';
+      ctx.font = '800 92px ui-monospace, monospace';
+      ctx.fillText(`${currentAnalysis.score}`, 104, 260);
+      const w1 = ctx.measureText(`${currentAnalysis.score}`).width;
+
+      ctx.fillStyle = isDark ? '#8b9bb4' : '#64748b';
+      ctx.font = '700 56px Inter, sans-serif';
+      ctx.fillText('→', 104 + w1 + 26, 250);
+
+      ctx.fillStyle = '#10b981';
+      ctx.font = '800 92px ui-monospace, monospace';
+      ctx.fillText(`${chosen.score}/100`, 104 + w1 + 98, 260);
+
+      ctx.fillStyle = isDark ? '#cbd5e1' : '#334155';
+      ctx.font = '700 28px Inter, -apple-system, sans-serif';
+      ctx.fillText(chosen.style, 104, 322);
+
+      ctx.fillStyle = isDark ? '#0c111b' : '#edf2f7';
+      roundRect(ctx, 104, 366, 992, 118, 16);
+      ctx.fill();
+
+      ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+      ctx.font = '600 23px Inter, -apple-system, sans-serif';
+      const firstLine = getFinalChosenText().split('\n')[0];
+      const clip = firstLine.length > 68 ? firstLine.slice(0, 66) + '…' : firstLine;
+      ctx.fillText(`“${clip}”`, 132, 434);
+
+      ctx.fillStyle = isDark ? '#8b9bb4' : '#64748b';
+      ctx.font = '600 21px ui-monospace, monospace';
+      ctx.fillText('Hook Dojo · Fix Your X Posts in 1 Click · @sandipbuilds11', 104, 540);
+
+      const link = document.createElement('a');
+      link.download = `hook-dojo-glowup-${chosen.score}.png`;
+      link.href = el.glowupCanvas.toDataURL('image/png');
+      link.click();
+      showToast('🖼️', 'Glow-Up PNG downloaded!');
+    }
+
+    /* =========================================================================
+     * 7. AI MODAL LOGIC (PUTER 1-CLICK, OPENROUTER OAUTH, BROWSER AI, ADVANCED)
+     * ========================================================================= */
+    function setAiModalStatus(type, msg) {
+      el.aiTestStatus.className = `ai-test-status ${type}`;
+      el.aiTestStatus.textContent = msg;
+      el.aiTestStatus.classList.remove('hidden');
+    }
+
+    function refreshPuterCardUi() {
+      const isPuterActive = aiConfig.provider === 'puter';
+      el.puterConnectedBadge.classList.toggle('hidden', !isPuterActive);
+      el.btnSignoutPuter.classList.toggle('hidden', !isPuterActive);
+      el.btnConnectPuterLbl.textContent = isPuterActive
+        ? '✓ Active — Save Model Selection'
+        : '⚡ Continue with Puter (1-Click, No Key)';
+    }
+
+    async function connectPuter() {
+      if (typeof window.puter === 'undefined' || !window.puter.auth) {
+        setAiModalStatus('err', 'Puter.js script was blocked or failed to load. Check your network/ad-blocker or use OpenRouter / 1-Tap Fallback.');
+        return;
+      }
+      try {
+        setAiModalStatus('info', 'Opening 1-click Puter sign-in...');
+        if (!window.puter.auth.isSignedIn()) {
+          await window.puter.auth.signIn();
+        }
+        aiConfig = {
+          provider: 'puter',
+          apiKey: '',
+          model: el.puterModel.value || 'gemini-2.5-flash'
+        };
+        saveAiConfig();
+        refreshPuterCardUi();
+        SFX.strong();
+        unlockAchievement('ai_sensei');
+        setAiModalStatus('ok', `✓ Connected to ${getProviderDisplayName('puter')}!`);
+        showToast('⚡', `Connected: ${getProviderDisplayName('puter')}`);
+        setTimeout(() => el.modalAi.classList.add('hidden'), 600);
+      } catch (err) {
+        SFX.weak();
+        const code = err && err.code ? String(err.code) : '';
+        let diagMsg = '';
+        if (code === 'popup_blocked') {
+          diagMsg = 'Sign-in popup was blocked by your browser. Allow popups or open this page in Chrome/Safari.';
+        } else if (code === 'auth_window_closed') {
+          diagMsg = 'Sign-in window was closed before completing login.';
+        } else if (code === 'not_available_in_app') {
+          diagMsg = 'Already running inside Puter environment.';
+        } else {
+          const rawMsg = (err && (err.msg || err.message)) ? (err.msg || err.message) : String(err || 'Unknown error');
+          diagMsg = isSandboxedOrInAppBrowser()
+            ? `Login popup blocked in this preview/in-app browser (${rawMsg}). Open in Chrome/Safari or use the 1-Tap Fallback below.`
+            : `Puter sign-in error: ${rawMsg}`;
+        }
+        setAiModalStatus('err', diagMsg);
+      }
+    }
+
+    async function signOutPuter() {
+      try {
+        if (typeof window.puter !== 'undefined' && window.puter.auth && window.puter.auth.isSignedIn()) {
+          await window.puter.auth.signOut();
+        }
+      } catch (e) {}
+      if (aiConfig.provider === 'puter') {
+        aiConfig = defaultAiConfig();
+        saveAiConfig();
+      }
+      refreshPuterCardUi();
+      SFX.click();
+      showToast('👋', 'Signed out of Puter.');
+    }
+
+    function openAiModal() {
+      SFX.click();
+      el.aiTestStatus.classList.add('hidden');
+      el.webviewWarningBanner.classList.toggle('hidden', !isSandboxedOrInAppBrowser());
+
+      if (aiConfig.provider === 'puter' && aiConfig.model) el.puterModel.value = aiConfig.model;
+      if (aiConfig.provider === 'openrouter' && aiConfig.model) el.orModel.value = aiConfig.model;
+      if (aiConfig.provider === 'gemini') { el.gemKey.value = aiConfig.apiKey; if (aiConfig.model) el.gemModel.value = aiConfig.model; }
+      if (aiConfig.provider === 'openai') { el.oaiKey.value = aiConfig.apiKey; if (aiConfig.model) el.oaiModel.value = aiConfig.model; }
+      if (aiConfig.provider === 'claude') { el.claudeKey.value = aiConfig.apiKey; if (aiConfig.model) el.claudeModel.value = aiConfig.model; }
+
+      refreshPuterCardUi();
+
+      // Auto-detect Chrome Built-in AI (only show card if supported)
+      const hasBrowserAi = Boolean(window.LanguageModel || (window.ai && window.ai.languageModel));
+      el.browserAiCard.classList.toggle('hidden', !hasBrowserAi);
+
+      // Keep Advanced manual API keys collapsed by default
+      el.advancedBody.classList.add('hidden');
+      el.btnToggleAdvanced.setAttribute('aria-expanded', 'false');
+      el.advancedChevron.textContent = '▾';
+
+      el.modalAi.classList.remove('hidden');
+    }
+
+    function switchAiTab(prov) {
+      document.querySelectorAll('.provider-tab').forEach(t => t.classList.toggle('active', t.dataset.provider === prov));
+      document.querySelectorAll('.provider-pane').forEach(p => p.classList.toggle('hidden', p.id !== `pane-${prov}`));
+      el.aiTestStatus.classList.add('hidden');
+    }
+
+    async function testAndSaveProvider(provider, apiKey, model) {
+      const key = apiKey.trim();
+      if (!key) {
+        setAiModalStatus('err', 'Please paste an API key first.');
+        return;
+      }
+      setAiModalStatus('info', `Testing connection to ${getProviderDisplayName(provider)}...`);
+      try {
+        await callProvider({ provider, apiKey: key, model }, 'Reply with JSON: {"ok":true}');
+        aiConfig = { provider, apiKey: key, model };
+        saveAiConfig();
+        SFX.strong();
+        unlockAchievement('ai_sensei');
+        setAiModalStatus('ok', `✓ Connected to ${getProviderDisplayName(provider)} (${model})!`);
+        showToast('⚡', `Connected to ${getProviderDisplayName(provider)}!`);
+        setTimeout(() => el.modalAi.classList.add('hidden'), 650);
+      } catch (err) {
+        SFX.weak();
+        setAiModalStatus('err', `Connection failed: ${err.message}`);
+      }
+    }
+
+    /* =========================================================================
+     * 8. TAB 2 & 3: DAILY DOJO & PRACTICE GAMEPLAY
+     * ========================================================================= */
+    function getEmoji(type) { return type === 'strong' ? '🟩' : type === 'mid' ? '🟨' : '🟥'; }
+    function getRankTitle(score) {
+      if (score >= 100) return 'Algorithm Sensei';
+      if (score >= 85)  return 'Viral Shipper';
+      if (score >= 50)  return 'Solid Builder';
+      return 'Reply Guy';
+    }
+
+    function renderSteppers() {
+      [el.mStepper, el.dStepper].forEach(container => {
+        container.innerHTML = '';
+        for (let i = 0; i < 3; i++) {
+          const pill = document.createElement('div');
+          if (i < runResults.length) { pill.className = 'step-pill done'; pill.textContent = getEmoji(runResults[i]); }
+          else if (i === roundIdx)   { pill.className = 'step-pill current'; pill.textContent = i + 1; }
+          else                       { pill.className = 'step-pill'; pill.textContent = i + 1; }
+          container.appendChild(pill);
+        }
+      });
+    }
+
+    function renderRound() {
+      roundLocked = false;
+      const sc = rounds[roundIdx];
+
+      el.viewFix.classList.add('hidden');
+      el.viewResults.classList.add('hidden');
+      el.viewGame.classList.remove('hidden');
+      el.breakdownCard.classList.add('hidden');
+      el.desktopNextWrap.classList.add('hidden');
+      el.gameMobileSticky.classList.add('hidden');
+
+      el.mRoundLabel.textContent = `Round ${roundIdx + 1} / 3`;
+      el.dRoundLabel.textContent = `Round ${roundIdx + 1} / 3`;
+      el.mCatChip.textContent = sc.category;
+      el.dCatChip.textContent = sc.category;
+
+      const showCombo = comboCount >= 2;
+      el.mComboChip.classList.toggle('hidden', !showCombo);
+      el.dComboChip.classList.toggle('hidden', !showCombo);
+
+      renderSteppers();
+
+      el.flopAvatar.textContent = sc.initials;
+      el.flopName.textContent = sc.author;
+      el.flopHandle.textContent = `${sc.handle} · Just now`;
+      el.flopBody.textContent = sc.flop;
+      el.flopMetrics.innerHTML = `<span>📊 ${sc.views} views</span><span>💬 ${sc.replies}</span><span>🔁 ${sc.reposts}</span><span>♡ ${sc.likes}</span>`;
+
+      el.optionsList.innerHTML = '';
+      sc.shuffled.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-card';
+        btn.innerHTML = `
+          <span class="option-key">${idx + 1}</span>
+          <div style="flex:1;min-width:0;">
+            <p class="option-text">${escapeHtml(opt.text)}</p>
+            <div class="option-badges hidden"></div>
+          </div>
+        `;
+        btn.addEventListener('click', (ev) => selectGameOption(idx, ev));
+        el.optionsList.appendChild(btn);
+      });
+    }
+
+    function selectGameOption(idx, ev) {
+      if (roundLocked) return;
+      roundLocked = true;
+
+      const sc = rounds[roundIdx];
+      const picked = sc.shuffled[idx];
+      const strongOpt = sc.shuffled.find(o => o.type === 'strong');
+
+      const pts = picked.type === 'strong' ? (roundIdx === 2 ? 34 : 33) : picked.type === 'mid' ? 17 : 0;
+      const xpGain = picked.type === 'strong' ? 35 : picked.type === 'mid' ? 18 : 5;
+
+      runScore += pts;
+      runXp += xpGain;
+      runResults.push(picked.type);
+
+      if (picked.type === 'strong') { comboCount++; SFX.strong(); }
+      else { comboCount = 0; picked.type === 'mid' ? SFX.mid() : SFX.weak(); }
+
+      const cardEl = el.optionsList.children[idx];
+      const rect = cardEl.getBoundingClientRect();
+      const cx = ev && ev.clientX ? ev.clientX : rect.left + rect.width / 2;
+      const cy = ev && ev.clientY ? ev.clientY : rect.top + 24;
+      const xpColor = picked.type === 'strong' ? 'var(--emerald)' : picked.type === 'mid' ? 'var(--amber)' : 'var(--rose)';
+
+      awardXp(xpGain, cx, cy, xpColor);
+      if (picked.type === 'strong') spawnConfetti(cx, cy, 18);
+      renderSteppers();
+
+      Array.from(el.optionsList.children).forEach((c, i) => {
+        const opt = sc.shuffled[i];
+        c.classList.add('locked');
+        const badges = c.querySelector('.option-badges');
+        badges.classList.remove('hidden');
+        const chipCls = opt.type === 'strong' ? 'chip-emerald' : opt.type === 'mid' ? 'chip-amber' : 'chip-rose';
+        const label = opt.type === 'strong' ? '🟩 Strong (+35 XP)' : opt.type === 'mid' ? '🟨 Mid (+18 XP)' : '🟥 Weak (+5 XP)';
+        badges.innerHTML = `<span class="chip ${chipCls}">${label}</span>` + (i === idx ? '<span class="chip chip-blue">Your Pick</span>' : '');
+
+        if (i === idx) c.classList.add(`reveal-${opt.type}`);
+        else if (opt.type === 'strong') c.classList.add('reveal-strong');
+        else c.classList.add('dimmed');
+      });
+
+      el.breakdownCard.className = `breakdown-card is-${picked.type}`;
+      el.breakdownTitle.textContent = picked.type === 'strong' ? '🥋 Dojo Breakdown — Why this wins:' : '🥋 Dojo Breakdown — Why Strong wins:';
+      el.breakdownXp.textContent = `+${xpGain} XP`;
+      el.breakdownText.textContent = picked.type === 'strong' ? picked.why : `${picked.why} Winning hook: ${strongOpt.why}`;
+
+      const nextTxt = roundIdx === 2 ? 'See Final Score' : 'Next Round';
+      el.btnNextLabelD.textContent = nextTxt;
+      el.btnNextLabelM.textContent = nextTxt;
+      el.desktopNextWrap.classList.remove('hidden');
+
+      el.mStickyResult.textContent = picked.type === 'strong' ? '🟩 Strong Hook!' : picked.type === 'mid' ? '🟨 Mid Rewrite' : '🟥 Weak / Flop';
+      el.mStickyXp.textContent = `+${xpGain} XP`;
+      el.mStickyXp.style.color = xpColor;
+      el.gameMobileSticky.classList.remove('hidden');
+    }
+
+    function advanceRound() {
+      SFX.click();
+      if (roundIdx < 2) {
+        roundIdx++;
+        renderRound();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        finishGameRun();
+      }
+    }
+
+    function finishGameRun() {
+      if (runScore >= 85) {
+        SFX.fanfare();
+        spawnConfetti(window.innerWidth / 2, window.innerHeight / 3, 40);
+      }
+
+      if (mode === 'daily') {
+        if (state.lastDailyDate !== todayStr) {
+          state.streak = state.lastDailyDate === getYesterdayStr() ? state.streak + 1 : 1;
+          state.bestStreak = Math.max(state.bestStreak, state.streak);
+          state.dailiesCompleted++;
+          state.lastDailyDate = todayStr;
+        }
+        state.todayResult = { date: todayStr, puzzleNum: todayNum, score: runScore, results: [...runResults], xpEarned: runXp };
+      } else {
+        state.practiceCompleted++;
+      }
+
+      saveState();
+      unlockAchievement('first_blood');
+      if (runScore >= 100) unlockAchievement('perfect_100');
+      if (state.streak >= 3) unlockAchievement('streak_3');
+      if (state.practiceCompleted >= 3) unlockAchievement('endless_grinder');
+      updateHud();
+
+      renderResults(mode === 'daily' ? state.todayResult : { puzzleNum: null, score: runScore, results: [...runResults], xpEarned: runXp });
+    }
+
+    function renderResults(data) {
+      activeResultData = data;
+      el.viewFix.classList.add('hidden');
+      el.viewGame.classList.add('hidden');
+      el.viewResults.classList.remove('hidden');
+
+      const belt = getBeltInfo(state.xp);
+      const emojis = data.results.map(getEmoji).join('');
+      const streak = getActiveStreak();
+
+      el.resEyebrow.textContent = mode === 'daily' ? `Daily Dojo #${data.puzzleNum} Complete` : '♾️ Practice Run Complete';
+      el.resRank.textContent = getRankTitle(data.score);
+      el.resScore.textContent = data.score;
+      el.resEmojis.textContent = emojis;
+      el.resXp.textContent = `+${data.xpEarned} XP`;
+      el.resStreak.textContent = streak;
+      el.resBelt.textContent = belt.current.emoji;
+      el.resBeltName.textContent = belt.current.name;
+
+      const pageUrl = window.location.href.split('?')[0];
+      const shareText = [
+        `🥋 Hook Dojo ${mode === 'daily' ? `#${data.puzzleNum}` : 'Practice'} | ${data.score}/100 ${emojis}`,
+        `${belt.current.emoji} ${belt.current.name} · 🔥 ${streak}-day streak`,
+        `Fix your X posts & train hooks: ${pageUrl}`
+      ].join('\n');
+
+      el.shareTextBox.textContent = shareText;
+      el.btnPostX.href = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}`;
+
+      if (mode === 'daily') {
+        el.countdownRow.classList.remove('hidden');
+        el.btnEndlessLabel.textContent = 'Play Practice';
+        startCountdown();
+      } else {
+        el.countdownRow.classList.add('hidden');
+        el.btnEndlessLabel.textContent = 'Play Again';
+      }
+
+      drawShareCanvas(data);
+    }
+
+    function drawShareCanvas(data) {
+      const ctx = el.shareCanvas.getContext('2d');
+      const isDark = getCurrentTheme() === 'dark';
+      const belt = getBeltInfo(state.xp);
+      const streak = getActiveStreak();
+
+      ctx.fillStyle = isDark ? '#080b11' : '#f6f8fb';
+      ctx.fillRect(0, 0, 1200, 630);
+      ctx.fillStyle = isDark ? '#101622' : '#ffffff';
+      ctx.strokeStyle = isDark ? '#1e293b' : '#dce3ec';
+      ctx.lineWidth = 3;
+      roundRect(ctx, 56, 48, 1088, 534, 28);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+      ctx.font = '800 38px Inter, -apple-system, sans-serif';
+      ctx.fillText('🥋 Hook Dojo', 106, 126);
+
+      ctx.fillStyle = isDark ? '#10b981' : '#059669';
+      ctx.font = '700 24px ui-monospace, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(mode === 'daily' ? `DAILY #${data.puzzleNum}` : 'PRACTICE', 1094, 124);
+      ctx.textAlign = 'left';
+
+      ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+      ctx.font = '800 116px ui-monospace, monospace';
+      ctx.fillText(`${data.score}`, 106, 282);
+      const w = ctx.measureText(`${data.score}`).width;
+      ctx.fillStyle = isDark ? '#8b9bb4' : '#64748b';
+      ctx.font = '700 44px ui-monospace, monospace';
+      ctx.fillText('/100', 106 + w + 8, 282);
+
+      const colors = { strong: '#10b981', mid: '#f59e0b', weak: '#f43f5e' };
+      data.results.forEach((r, i) => {
+        ctx.fillStyle = colors[r];
+        roundRect(ctx, 730 + i * 124, 192, 104, 104, 20);
+        ctx.fill();
+      });
+
+      ctx.fillStyle = isDark ? '#0c111b' : '#edf2f7';
+      roundRect(ctx, 106, 396, 988, 84, 16);
+      ctx.fill();
+
+      ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+      ctx.font = '700 28px Inter, -apple-system, sans-serif';
+      ctx.fillText(`${belt.current.emoji} ${belt.current.name}  ·  ${state.xp} XP`, 140, 448);
+
+      ctx.fillStyle = isDark ? '#f59e0b' : '#d97706';
+      ctx.textAlign = 'right';
+      ctx.fillText(`🔥 ${streak}-day streak`, 1060, 448);
+      ctx.textAlign = 'left';
+
+      ctx.fillStyle = isDark ? '#8b9bb4' : '#64748b';
+      ctx.font = '600 22px ui-monospace, monospace';
+      ctx.fillText('Hook Dojo · Fix Your X Posts & Train Hooks · @sandipbuilds11', 106, 540);
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function startCountdown() {
+      if (countdownTimer) clearInterval(countdownTimer);
+      function tick() {
+        const now = new Date(), mid = new Date(now);
+        mid.setHours(24, 0, 0, 0);
+        const diff = Math.max(0, mid - now);
+        el.countdownTime.textContent = `${String(Math.floor(diff / 3600000)).padStart(2, '0')}:${String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0')}:${String(Math.floor((diff % 60000) / 1000)).padStart(2, '0')}`;
+      }
+      tick();
+      countdownTimer = setInterval(tick, 1000);
+    }
+
+    /* =========================================================================
+     * 9. MODE SWITCHING, MODALS & EVENT WIRING
+     * ========================================================================= */
+    function switchMode(target) {
+      mode = target;
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === target));
+      if (target === 'fix') {
+        el.viewGame.classList.add('hidden');
+        el.viewResults.classList.add('hidden');
+        el.viewFix.classList.remove('hidden');
+        renderHistory();
+      } else if (target === 'daily') {
+        if (state.todayResult && state.todayResult.date === todayStr) {
+          renderResults(state.todayResult);
+          return;
+        }
+        rounds = buildRounds(todayStr);
+        roundIdx = 0; runScore = 0; runXp = 0; runResults = []; comboCount = 0;
+        renderRound();
+      } else {
+        rounds = buildRounds(`practice-${Date.now()}-${Math.random()}`);
+        roundIdx = 0; runScore = 0; runXp = 0; runResults = []; comboCount = 0;
+        renderRound();
+      }
+    }
+
+    function openAchModal() {
+      SFX.click();
+      el.achUnreadDot.classList.add('hidden');
+      resetArmed = false;
+      el.btnReset.textContent = 'Reset Progress';
+      el.modXp.textContent = state.xp;
+      el.modShipped.textContent = state.postsShipped || 0;
+      el.modDailies.textContent = state.dailiesCompleted;
+      el.modPractice.textContent = state.practiceCompleted;
+
+      el.achGrid.innerHTML = '';
+      ACHIEVEMENTS.forEach(a => {
+        const unlocked = state.achievements.includes(a.id);
+        const div = document.createElement('div');
+        div.className = `ach-card ${unlocked ? 'unlocked' : 'locked'}`;
+        div.innerHTML = `<div class="ach-icon">${a.icon}</div><div><div style="font-size:13px;font-weight:700;">${a.name}</div><div style="font-size:11.5px;color:var(--text-muted);">${a.desc}</div></div>`;
+        el.achGrid.appendChild(div);
+      });
+      el.modalAch.classList.remove('hidden');
+    }
+
+    // Mode tabs
+    document.querySelectorAll('.mode-btn').forEach(b => {
+      b.addEventListener('click', () => { SFX.click(); switchMode(b.dataset.mode); });
+    });
+
+    // Tone chips
+    document.querySelectorAll('.tone-chip').forEach(c => {
+      c.addEventListener('click', () => {
+        SFX.click();
+        selectedTone = c.dataset.tone;
+        document.querySelectorAll('.tone-chip').forEach(x => x.classList.toggle('active', x.dataset.tone === selectedTone));
+      });
+    });
+
+    // Fix My Post events
+    el.fixInput.addEventListener('input', updateOriginalScoreLive);
+    el.btnGenerate.addEventListener('click', () => handleGenerateOptions(false));
+    document.querySelectorAll('.example-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        SFX.click();
+        el.fixInput.value = EXAMPLES[chip.dataset.example];
+        updateOriginalScoreLive();
+        handleGenerateOptions(false);
+      });
+    });
+
+    // Zero-key Copy Dojo Prompt button
+    document.getElementById('btn-copy-prompt').addEventListener('click', () => {
+      const promptText = buildHumanFallbackPrompt();
+      if (copyToClipboard(promptText)) {
+        SFX.click();
+        el.btnCopyPromptLbl.textContent = 'Copied! ✓';
+        showToast('📋', 'Dojo Prompt copied! Paste into Gemini, ChatGPT, or Claude.');
+        setTimeout(() => { el.btnCopyPromptLbl.textContent = 'Copy Prompt'; }, 1800);
+      }
+    });
+
+    // 1-Tap Mobile Fallback buttons (Toolbar + AI Modal)
+    document.getElementById('btn-launch-chatgpt').addEventListener('click', launchInChatGPT);
+    document.getElementById('btn-launch-gemini').addEventListener('click', launchInGemini);
+    document.getElementById('btn-modal-chatgpt').addEventListener('click', launchInChatGPT);
+    document.getElementById('btn-modal-gemini').addEventListener('click', launchInGemini);
+
+    // Wins Card actions
+    el.btnToggleEdit.addEventListener('click', () => {
+      SFX.click();
+      isQuickEditing = !isQuickEditing;
+      el.quickEditArea.classList.toggle('hidden', !isQuickEditing);
+      el.btnToggleEdit.textContent = isQuickEditing ? '✓ Done Editing' : '✏️ Quick Edit';
+      if (isQuickEditing) el.quickEditArea.focus();
+    });
+
+    document.getElementById('btn-copy-link').addEventListener('click', () => {
+      if (currentAnalysis && currentAnalysis.extractedUrl && copyToClipboard(currentAnalysis.extractedUrl)) {
+        SFX.click();
+        showToast('🔗', 'Reply link copied! Paste it in your reply on X.');
+      }
+    });
+
+    document.getElementById('btn-copy-chosen').addEventListener('click', () => {
+      if (copyToClipboard(getFinalChosenText())) {
+        SFX.click();
+        el.btnCopyChosenLbl.textContent = 'Copied! ✓';
+        setTimeout(() => { el.btnCopyChosenLbl.textContent = 'Copy Text'; }, 1800);
+      }
+    });
+
+    document.getElementById('btn-post-direct-x').addEventListener('click', postDirectToX);
+    document.getElementById('btn-post-direct-x-m').addEventListener('click', postDirectToX);
+    document.getElementById('btn-save-glowup-png').addEventListener('click', downloadGlowUpPng);
+
+    // AI Modal events
+    el.btnOpenAi.addEventListener('click', openAiModal);
+    document.getElementById('btn-close-ai').addEventListener('click', () => el.modalAi.classList.add('hidden'));
+    el.modalAi.addEventListener('click', (e) => { if (e.target === el.modalAi) el.modalAi.classList.add('hidden'); });
+    document.querySelectorAll('.provider-tab').forEach(t => {
+      t.addEventListener('click', () => { SFX.click(); switchAiTab(t.dataset.provider); });
+    });
+
+    el.btnConnectPuter.addEventListener('click', connectPuter);
+    el.btnSignoutPuter.addEventListener('click', signOutPuter);
+    el.puterModel.addEventListener('change', () => {
+      if (aiConfig.provider === 'puter') {
+        aiConfig.model = el.puterModel.value;
+        saveAiConfig();
+        showToast('⚡', `Switched to ${getProviderDisplayName('puter')}`);
+      }
+    });
+
+    el.btnToggleAdvanced.addEventListener('click', () => {
+      SFX.click();
+      const isHidden = el.advancedBody.classList.toggle('hidden');
+      el.btnToggleAdvanced.setAttribute('aria-expanded', String(!isHidden));
+      el.advancedChevron.textContent = isHidden ? '▾' : '▴';
+    });
+
+    document.getElementById('btn-openrouter-oauth').addEventListener('click', startOpenRouterOAuth);
+    document.getElementById('btn-test-gemini').addEventListener('click', () => testAndSaveProvider('gemini', el.gemKey.value, el.gemModel.value));
+    document.getElementById('btn-test-openai').addEventListener('click', () => testAndSaveProvider('openai', el.oaiKey.value, el.oaiModel.value));
+    document.getElementById('btn-test-claude').addEventListener('click', () => testAndSaveProvider('claude', el.claudeKey.value, el.claudeModel.value));
+
+    el.btnEnableBrowserAi.addEventListener('click', () => {
+      aiConfig = { provider: 'browser', apiKey: '', model: 'On-Device Gemini Nano' };
+      saveAiConfig();
+      SFX.strong();
+      unlockAchievement('ai_sensei');
+      showToast('🧠', 'Free Browser AI enabled!');
+      el.modalAi.classList.add('hidden');
+    });
+
+    document.getElementById('btn-use-local-engine').addEventListener('click', () => {
+      aiConfig = { ...aiConfig, provider: 'local' };
+      saveAiConfig();
+      SFX.click();
+      showToast('⚡', 'Switched to Instant Local Engine.');
+      el.modalAi.classList.add('hidden');
+    });
+
+    document.getElementById('btn-disconnect-ai').addEventListener('click', async () => {
+      try {
+        if (typeof window.puter !== 'undefined' && window.puter.auth && window.puter.auth.isSignedIn()) {
+          await window.puter.auth.signOut();
+        }
+      } catch (e) {}
+      aiConfig = defaultAiConfig();
+      saveAiConfig();
+      el.gemKey.value = ''; el.oaiKey.value = ''; el.claudeKey.value = '';
+      SFX.click();
+      showToast('🧹', 'Disconnected AI & cleared local keys.');
+      el.modalAi.classList.add('hidden');
+    });
+
+    // Daily / Practice events
+    document.getElementById('btn-next-d').addEventListener('click', advanceRound);
+    document.getElementById('btn-next-m').addEventListener('click', advanceRound);
+    document.getElementById('btn-copy').addEventListener('click', () => {
+      if (copyToClipboard(el.shareTextBox.textContent)) {
+        SFX.click();
+        el.btnCopyLabel.textContent = 'Copied! ✓';
+        setTimeout(() => { el.btnCopyLabel.textContent = 'Copy Result'; }, 1800);
+      }
+    });
+    document.getElementById('btn-download-png').addEventListener('click', () => {
+      if (!activeResultData) return;
+      SFX.click();
+      drawShareCanvas(activeResultData);
+      const link = document.createElement('a');
+      link.download = `hook-dojo-${mode === 'daily' ? activeResultData.puzzleNum : 'practice'}.png`;
+      link.href = el.shareCanvas.toDataURL('image/png');
+      link.click();
+      showToast('🖼️', 'PNG Share Card downloaded!');
+    });
+    document.getElementById('btn-play-endless').addEventListener('click', () => { SFX.click(); switchMode('practice'); });
+
+    // Top bar & Achievements Modal events
+    document.getElementById('btn-theme').addEventListener('click', () => { SFX.click(); applyTheme(getCurrentTheme() === 'dark' ? 'light' : 'dark', true); });
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      try { localStorage.setItem(SOUND_KEY, String(soundEnabled)); } catch (e) {}
+      document.getElementById('btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) SFX.click();
+    });
+    document.getElementById('btn-achievements').addEventListener('click', openAchModal);
+    document.getElementById('nav-belt-btn-d').addEventListener('click', openAchModal);
+    document.getElementById('nav-belt-btn-m').addEventListener('click', openAchModal);
+    document.getElementById('btn-close-modal').addEventListener('click', () => el.modalAch.classList.add('hidden'));
+    el.modalAch.addEventListener('click', (e) => { if (e.target === el.modalAch) el.modalAch.classList.add('hidden'); });
+
+    el.btnReset.addEventListener('click', () => {
+      if (!resetArmed) {
+        resetArmed = true;
+        el.btnReset.textContent = 'Click Again to Confirm';
+        return;
+      }
+      state = defaultState();
+      saveState();
+      updateHud();
+      el.modalAch.classList.add('hidden');
+      showToast('🧹', 'All local progress reset.');
+      switchMode('fix');
+    });
+
+    // Keyboard shortcuts (ignored while typing)
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+      if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT') return;
+
+      if (e.key === 'Escape') {
+        el.modalAi.classList.add('hidden');
+        el.modalAch.classList.add('hidden');
+        return;
+      }
+      if (!el.modalAi.classList.contains('hidden') || !el.modalAch.classList.contains('hidden')) return;
+
+      if (e.key === 't' || e.key === 'T') {
+        applyTheme(getCurrentTheme() === 'dark' ? 'light' : 'dark', true);
+      } else if (e.key === 'm' || e.key === 'M') {
+        document.getElementById('btn-sound').click();
+      } else if (mode === 'fix' && generatedOptions.length === 3 && ['1', '2', '3'].includes(e.key)) {
+        chooseRewriteOption(Number(e.key) - 1);
+      } else if ((mode === 'daily' || mode === 'practice') && !el.viewGame.classList.contains('hidden')) {
+        if (!roundLocked && ['1', '2', '3'].includes(e.key)) selectGameOption(Number(e.key) - 1);
+        else if (roundLocked && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); advanceRound(); }
+      }
+    });
+
+    // Boot
+    initTheme();
+    loadSoundPref();
+    updateHud();
+    updateAiBadges();
+    switchMode('fix');
+    handleOpenRouterCallbackIfPresent();
+  </script>
+</body>
+</html>

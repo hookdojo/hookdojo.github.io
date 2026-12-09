@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PeakPost: find the hours your X posts actually win</title>
+<meta name="description" content="Drop your X archive file and see your best posting hours, winning formats and top posts. Free, private, runs in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230a0f1f'/%3E%3Crect x='20' y='55' width='16' height='25' rx='4' fill='%23584aa8'/%3E%3Crect x='42' y='35' width='16' height='45' rx='4' fill='%23ff7a3d'/%3E%3Crect x='64' y='20' width='16' height='60' rx='4' fill='%23ffe9a8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0a0f1f;--ink2:#121a33;--line:#25305a;--mist:#aab3d4;--snow:#f4f5fb;--ember:#ff7a3d;--gold:#ffe9a8;--iris:#584aa8}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--snow);font:400 17px/1.6 'DM Sans',system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3{font-family:'Bricolage Grotesque','DM Sans',sans-serif;line-height:1.05;letter-spacing:-.02em}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+/* HERO */
+.hero{position:relative;min-height:92vh;display:flex;align-items:center;overflow:hidden;border-bottom:1px solid var(--line)}
+#bg{position:absolute;inset:0;display:grid;grid-template-columns:repeat(24,1fr);grid-template-rows:repeat(14,1fr);gap:4px;padding:4px;opacity:.9;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 80%);mask-image:linear-gradient(90deg,transparent 0,#000 80%)}
+#bg i{border-radius:5px;background:var(--iris);opacity:.12;animation:glow 5.5s ease-in-out infinite}
+@keyframes glow{0%,100%{opacity:.08;background:var(--iris)}50%{opacity:.95;background:var(--ember)}70%{background:var(--gold)}}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,var(--ink) 25%,rgba(10,15,31,.55) 60%,transparent)}
+.hero .wrap{position:relative;z-index:2;padding-top:70px;padding-bottom:70px}
+.brand{font:800 22px 'Bricolage Grotesque';display:flex;gap:10px;align-items:center;margin-bottom:56px}
+.brand b{display:inline-flex;gap:3px;align-items:flex-end;height:22px}
+.brand b s{display:block;width:6px;border-radius:2px;background:var(--ember);animation:bar 1.6s ease-in-out infinite}
+.brand b s:nth-child(1){height:9px;background:var(--iris)}.brand b s:nth-child(2){height:15px;animation-delay:.2s}.brand b s:nth-child(3){height:22px;background:var(--gold);animation-delay:.4s}
+@keyframes bar{50%{transform:scaleY(.55);transform-origin:bottom}}
+h1{font-size:clamp(42px,8vw,92px);font-weight:800;max-width:11.5em}
+h1 span{display:inline-block;opacity:0;transform:translateY(40px) rotate(2deg);animation:rise .8s cubic-bezier(.2,.9,.3,1.2) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.sub{font-size:clamp(18px,2.4vw,22px);color:var(--mist);max-width:31em;margin:26px 0 34px;opacity:0;animation:rise .8s .9s forwards}
+.cta{display:flex;flex-wrap:wrap;gap:14px;opacity:0;animation:rise .8s 1.1s forwards}
+.btn{font:700 17px 'DM Sans';border:0;cursor:pointer;border-radius:14px;padding:16px 26px;text-decoration:none;display:inline-block;transition:transform .2s,box-shadow .2s}
+.btn.main{background:linear-gradient(120deg,var(--ember),#ffb347);color:#1a0d02;box-shadow:0 10px 40px -10px var(--ember)}
+.btn.ghost{background:transparent;color:var(--snow);border:1.5px solid var(--line)}
+.btn:hover{transform:translateY(-3px)}
+.btn.main:hover{box-shadow:0 16px 50px -8px var(--ember)}
+.trust{margin-top:26px;color:var(--mist);font-size:15px;opacity:0;animation:rise .8s 1.3s forwards}
+/* SECTIONS */
+section{padding:90px 0}
+h2{font-size:clamp(32px,5vw,52px);margin-bottom:14px;max-width:14em}
+.lead{color:var(--mist);max-width:36em;margin-bottom:44px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0;counter-reset:s;border-top:1px solid var(--line)}
+.step{padding:30px 28px 10px 0;position:relative}
+.step:before{counter-increment:s;content:counter(s);font:800 64px 'Bricolage Grotesque';color:var(--iris);display:block;line-height:1;margin-bottom:10px;transition:color .4s}
+.step:hover:before{color:var(--ember)}
+.step h3{font-size:24px;margin-bottom:8px}.step p{color:var(--mist)}
+.step code{background:var(--ink2);padding:2px 8px;border-radius:6px;font-size:14px;color:var(--gold)}
+.gets{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.get{background:var(--ink2);border:1px solid var(--line);border-radius:22px 22px 22px 6px;padding:24px;transition:transform .3s,border-color .3s}
+.get:hover{transform:translateY(-6px) rotate(-.6deg);border-color:var(--ember)}
+.get svg{width:46px;height:46px;margin-bottom:14px}
+.get h3{font-size:21px;margin-bottom:6px}.get p{color:var(--mist);font-size:15.5px}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .8s,transform .8s}
+.rv.on{opacity:1;transform:none}
+/* TOOL */
+#tool{background:linear-gradient(180deg,var(--ink2),var(--ink));border-top:1px solid var(--line)}
+.drop{position:relative;border:2px dashed var(--iris);border-radius:28px;padding:56px 24px;text-align:center;cursor:pointer;transition:.3s;overflow:hidden}
+.drop:before{content:"";position:absolute;inset:-2px;border-radius:28px;background:conic-gradient(from 0deg,transparent,var(--ember),transparent 30%);opacity:0;transition:.3s;animation:spin 3s linear infinite;z-index:0;-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);padding:2px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.drop.over,.drop:hover{background:rgba(88,74,168,.18);border-color:transparent}
+.drop.over:before,.drop:hover:before{opacity:1}
+.drop>*{position:relative;z-index:1}
+.drop .ic{font-size:44px;display:inline-block;animation:float 2.8s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+.drop h3{font-size:28px;margin:10px 0 6px}
+.drop p{color:var(--mist)}
+.or{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+#msg{margin-top:18px;min-height:26px;color:var(--gold);text-align:center}
+.help{margin-top:26px;background:var(--ink);border:1px solid var(--line);border-radius:16px;padding:6px 22px}
+.help summary{cursor:pointer;padding:14px 0;font-weight:700}
+.help ol{padding:0 0 18px 20px;color:var(--mist)}
+/* RESULTS */
+#res{display:none;margin-top:60px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:34px}
+.kpi{border-left:3px solid var(--ember);padding:4px 0 4px 16px}
+.kpi b{display:block;font:800 clamp(30px,4vw,42px) 'Bricolage Grotesque';line-height:1.1}
+.kpi span{color:var(--mist);font-size:15px}
+.insight{font:800 clamp(24px,3.6vw,38px)/1.2 'Bricolage Grotesque';letter-spacing:-.02em;margin-bottom:30px;max-width:22em}
+.insight em{font-style:normal;color:var(--gold)}
+.hm-scroll{overflow-x:auto;padding-bottom:10px}
+.hm{display:grid;grid-template-columns:44px repeat(24,1fr);gap:4px;min-width:660px}
+.hm .l{font-size:12px;color:var(--mist);display:flex;align-items:center}
+.hm .c{aspect-ratio:1;border-radius:5px;transform:scale(0);animation:pop .5s cubic-bezier(.2,1.4,.4,1) forwards;cursor:default;position:relative}
+@keyframes pop{to{transform:scale(1)}}
+.hm .c:hover{outline:2px solid #fff;z-index:2}
+.leg{display:flex;align-items:center;gap:10px;color:var(--mist);font-size:13px;margin:12px 0 44px}
+.leg i{height:10px;width:140px;border-radius:5px;background:linear-gradient(90deg,hsl(255 95% 22%),hsl(200 95% 45%),hsl(30 95% 60%))}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:44px}
+.grid2 h3{font-size:26px;margin-bottom:16px}
+.bar{margin-bottom:14px}.bar div:first-child{display:flex;justify-content:space-between;font-size:15px;margin-bottom:5px}
+.bar span{color:var(--mist)}
+.track{height:12px;background:var(--ink2);border-radius:6px;overflow:hidden}
+.fill{height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,var(--iris),var(--ember));transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.top{list-style:none;padding:0;counter-reset:t}
+.top li{counter-increment:t;display:grid;grid-template-columns:34px 1fr;gap:6px 10px;padding:12px 0;border-bottom:1px solid var(--line);opacity:0;transform:translateX(-18px);animation:rise .6s forwards}
+.top li:before{content:counter(t);font:800 22px 'Bricolage Grotesque';color:var(--ember)}
+.top p{font-size:15px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.top small{grid-column:2;color:var(--mist)}
+.share{margin-top:50px;padding:30px;border-radius:24px;background:linear-gradient(120deg,var(--iris),#2a2466);display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
+.share h3{font-size:26px;max-width:15em}
+footer{padding:44px 0;border-top:1px solid var(--line);color:var(--mist);font-size:14px}
+@media(prefers-reduced-motion:reduce){*,*:before{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.rv,h1 span,.sub,.cta,.trust{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div id="bg" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="brand"><b aria-hidden="true"><s></s><s></s><s></s></b>PeakPost</div>
+    <h1 aria-label="Find the hours your X posts actually win"><span style="animation-delay:.1s">Find</span> <span style="animation-delay:.2s">the</span> <span style="animation-delay:.3s">hours</span> <span style="animation-delay:.4s">your</span> <span style="animation-delay:.5s">X</span> <span style="animation-delay:.6s">posts</span> <span style="animation-delay:.7s">actually</span> <span style="animation-delay:.8s">win.</span></h1>
+    <p class="sub">Drop in your X archive file. In seconds you see your best days and hours, the post formats that work for you, and your top 10 posts. Free. Nothing is uploaded.</p>
+    <div class="cta">
+      <a class="btn main" href="#tool">Analyze my posts</a>
+      <button class="btn ghost" id="demoTop">See a demo first</button>
+    </div>
+    <p class="trust">No sign-up. No login. Your file never leaves your device.</p>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2 class="rv">Three steps, about two minutes</h2>
+    <p class="lead rv">X creates the archive for you. PeakPost only reads the file you already own.</p>
+    <div class="steps">
+      <div class="step rv"><h3>Request your archive</h3><p>On X, open <code>Settings → Your account → Download an archive of your data</code>. X emails you when it is ready, usually within a day.</p></div>
+      <div class="step rv"><h3>Drop the file here</h3><p>Use the downloaded <code>.zip</code>, or the <code>tweets.js</code> file inside it. Both work.</p></div>
+      <div class="step rv"><h3>Read your playbook</h3><p>Get your heatmap, your winning formats, and a plain sentence you can post.</p></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2 class="rv">What you get, free</h2>
+    <p class="lead rv">Based on your own posts, not generic advice like "post at 9am".</p>
+    <div class="gets">
+      <div class="get rv"><svg viewBox="0 0 46 46"><g fill="#584aa8"><rect x="4" y="4" width="10" height="10" rx="2"/><rect x="18" y="4" width="10" height="10" rx="2" fill="#ff7a3d"/><rect x="32" y="4" width="10" height="10" rx="2"/><rect x="4" y="18" width="10" height="10" rx="2" fill="#ffe9a8"/><rect x="18" y="18" width="10" height="10" rx="2"/><rect x="32" y="18" width="10" height="10" rx="2" fill="#ff7a3d"/><rect x="4" y="32" width="10" height="10" rx="2"/><rect x="18" y="32" width="10" height="10" rx="2"/><rect x="32" y="32" width="10" height="10" rx="2" fill="#ffe9a8"/></g></svg><h3>Your best time to post</h3><p>A 7-day by 24-hour heatmap in your local time.</p></div>
+      <div class="get rv"><svg viewBox="0 0 46 46"><rect x="4" y="8" width="38" height="8" rx="4" fill="#584aa8"/><rect x="4" y="20" width="28" height="8" rx="4" fill="#ff7a3d"/><rect x="4" y="32" width="18" height="8" rx="4" fill="#ffe9a8"/></svg><h3>Formats that win</h3><p>Image vs text, short vs long, link vs no link, question vs statement.</p></div>
+      <div class="get rv"><svg viewBox="0 0 46 46"><path d="M23 4l5.5 12.5L42 18l-10 9 3 13.5L23 34l-12 6.5L14 27 4 18l13.5-1.5z" fill="#ffe9a8"/></svg><h3>Your top 10 posts</h3><p>The posts that earned the most likes and reposts, ranked.</p></div>
+      <div class="get rv"><svg viewBox="0 0 46 46"><path d="M6 12h34v20H22l-8 8v-8H6z" fill="#ff7a3d"/></svg><h3>A sentence to share</h3><p>One line like "My Tuesday 8 PM posts get 3x my average", ready to post.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="tool">
+  <div class="wrap">
+    <h2 class="rv">Drop your archive file</h2>
+    <p class="lead rv">Everything runs inside this page. Close the tab and it is gone.</p>
+    <label class="drop" id="drop" for="file" tabindex="0">
+      <div class="ic" aria-hidden="true">📈</div>
+      <h3>Drop your X archive here</h3>
+      <p>or tap to choose the <b>.zip</b> or <b>tweets.js</b> file</p>
+      <input type="file" id="file" accept=".zip,.js" hidden>
+    </label>
+    <div class="or"><button class="btn ghost" id="demo">Try it with demo data</button></div>
+    <div id="msg" role="status"></div>
+    <details class="help"><summary>Where do I find my archive?</summary>
+      <ol><li>Open X, then Settings and privacy.</li><li>Choose Your account, then Download an archive of your data.</li><li>Confirm your password and request it. X emails a link when it is ready.</li><li>Download the zip and drop it here. Do not unzip it first.</li></ol>
+    </details>
+
+    <div id="res">
+      <div class="kpis" id="kpis"></div>
+      <p class="insight" id="insight"></p>
+      <h3 style="font-size:26px;margin-bottom:6px">When your posts win</h3>
+      <p class="lead" style="margin-bottom:18px">Average engagement per post, by day and hour (your local time). Brighter means better.</p>
+      <div class="hm-scroll"><div class="hm" id="hm"></div></div>
+      <div class="leg"><span>Lower</span><i></i><span>Higher</span></div>
+      <div class="grid2">
+        <div><h3>Formats that win</h3><div id="fmt"></div></div>
+        <div><h3>Your top 10 posts</h3><ol class="top" id="top"></ol></div>
+      </div>
+      <div class="share">
+        <h3>Post your playbook and help another builder find theirs.</h3>
+        <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn main" id="tw" target="_blank" rel="noopener">Share on X</a><button class="btn ghost" id="copy">Copy summary</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap">PeakPost is a free tool and is not affiliated with X Corp. Engagement score = likes + 2 × reposts, counted on original posts only (replies and reposts are left out).</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],ORDER=[1,2,3,4,5,6,0];
+const hr=h=>(h%12||12)+(h<12?' AM':' PM');
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>n>=100?Math.round(n).toLocaleString():(Math.round(n*10)/10).toString();
+let summary='';
+
+/* hero heat wave */
+const bg=$('#bg');
+for(let i=0;i<336;i++){const e=document.createElement('i'),c=i%24,r=Math.floor(i/24);e.style.animationDelay=(((c*.18+r*.32)+Math.random()*1.4)).toFixed(2)+'s';bg.appendChild(e)}
+
+/* scroll reveal */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%4)*.1+'s';io.observe(el)});
+
+/* input */
+const drop=$('#drop'),msg=$('#msg');
+['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>handle(e.dataTransfer.files[0]));
+drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file').click()}});
+$('#file').addEventListener('change',e=>handle(e.target.files[0]));
+$('#demo').onclick=()=>run(demo());
+$('#demoTop').onclick=()=>{$('#tool').scrollIntoView();setTimeout(()=>run(demo()),500)};
+
+async function handle(f){
+  if(!f)return;
+  msg.textContent='Reading your file…';
+  try{
+    let raw=[];
+    if(/\.zip$/i.test(f.name)){
+      if(!window.JSZip)throw Error('The zip reader did not load. Unzip the file and drop data/tweets.js instead.');
+      const z=await JSZip.loadAsync(f);
+      const names=Object.keys(z.files).filter(n=>/data\/tweets(-part\d+)?\.js$/.test(n));
+      if(!names.length)throw Error('No tweets.js found in this zip. Check that it is your full X archive.');
+      for(const n of names)raw=raw.concat(parse(await z.files[n].async('string')));
+    }else raw=parse(await f.text());
+    run(raw);
+  }catch(err){msg.textContent=err.message||'Could not read this file. Try the tweets.js file from the archive.'}
+}
+function parse(t){
+  const i=t.indexOf('[');if(i<0)throw Error('This does not look like a tweets.js file.');
+  return JSON.parse(t.slice(i)).map(o=>o.tweet||o);
+}
+function norm(t){
+  const d=new Date(t.created_at);
+  return{d,text:t.full_text||t.text||'',likes:+t.favorite_count||0,rts:+t.retweet_count||0,
+    skip:!!t.in_reply_to_status_id_str||/^RT @/.test(t.full_text||t.text||''),
+    media:!!(t.extended_entities||(t.entities&&t.entities.media&&t.entities.media.length)),
+    link:!!(t.entities&&t.entities.urls&&t.entities.urls.length)};
+}
+function demo(){
+  const out=[],now=Date.now();
+  for(let i=0;i<420;i++){
+    const d=new Date(now-Math.random()*365*864e5),dow=d.getDay();
+    let h=Math.floor(Math.random()*24);
+    if(Math.random()<.45){h=[8,13,20,21][Math.floor(Math.random()*4)];}
+    d.setHours(h);
+    const hot=(dow===2||dow===4)&&(h===20||h===21),media=Math.random()<.3,long=Math.random()<.3;
+    let base=Math.random()*14*(media?1.8:1)*(hot?3.2:1)*(long?1.3:1);
+    out.push({created_at:d.toISOString(),full_text:(Math.random()<.3?'Why do most side projects stall?\n':'Shipped a small thing today. ')+'#'+i+(long?' '+'More detail here. '.repeat(10):''),favorite_count:Math.round(base),retweet_count:Math.round(base/5),entities:{media:media?[{}]:[],urls:Math.random()<.2?[{}]:[]}});
+  }
+  return out;
+}
+
+/* analysis */
+function run(raw){
+  const all=raw.map(norm).filter(p=>!isNaN(p.d)&&!p.skip);
+  if(all.length<10){msg.textContent='Only '+all.length+' original posts found. PeakPost needs at least 10 to find patterns.';return}
+  msg.textContent='';
+  all.forEach(p=>{p.s=p.likes+2*p.rts;p.day=p.d.getDay();p.h=p.d.getHours()});
+  const n=all.length,avg=all.reduce((a,p)=>a+p.s,0)/n||1;
+  const g=[...Array(7)].map(()=>[...Array(24)].map(()=>({s:0,n:0})));
+  all.forEach(p=>{const c=g[p.day][p.h];c.s+=p.s;c.n++});
+  let best=null,mx=0;
+  g.forEach((r,d)=>r.forEach((c,h)=>{if(c.n){c.a=c.s/c.n;if(c.a>mx)mx=c.a;if(c.n>=2&&(!best||c.a>best.a))best={d,h,a:c.a,n:c.n}}}));
+  if(!best)g.forEach((r,d)=>r.forEach((c,h)=>{if(c.n&&(!best||c.a>best.a))best={d,h,a:c.a,n:c.n}}));
+  const groups=[['Short posts (under 80 characters)',p=>p.text.length<80],['Long posts (180+ characters)',p=>p.text.length>=180],['With an image or video',p=>p.media],['Text only',p=>!p.media],['With a link',p=>p.link],['Without a link',p=>!p.link],['Asking a question',p=>p.text.includes('?')],['Multi-line posts',p=>p.text.includes('\n')]]
+    .map(([l,f])=>{const a=all.filter(f);return{l,n:a.length,a:a.length?a.reduce((x,p)=>x+p.s,0)/a.length:0}}).filter(x=>x.n>=3).sort((a,b)=>b.a-a.a);
+  const top=[...all].sort((a,b)=>b.s-a.s).slice(0,10);
+  const bf=groups[0],slot=DAYS[best.d]+' '+hr(best.h),mult=best.a/avg;
+  const dates=all.map(p=>p.d).sort((a,b)=>a-b);
+
+  $('#res').style.display='block';
+  $('#kpis').innerHTML=[['posts',n,'original posts analyzed',0],['avg',avg,'average engagement per post',1],['slot',slot,'your best slot',2],['mult',bf?bf.a/avg:1,'lift from your best format',3]]
+    .map(k=>`<div class="kpi"><b data-k="${k[0]}">${k[0]==='slot'?slot:'0'}</b><span>${k[2]}</span></div>`).join('');
+  count('[data-k=posts]',n,0);count('[data-k=avg]',avg,1);count('[data-k=mult]',bf?bf.a/avg:1,1,'x');
+
+  const line1=`Your best slot is <em>${slot}</em>: posts then earn <em>${mult.toFixed(1)}x</em> your average.`;
+  const line2=bf?` Your strongest format is <em>${esc(bf.l.toLowerCase())}</em>.`:'';
+  $('#insight').innerHTML=line1+line2;
+  summary=`My X playbook: my best slot is ${slot} (${mult.toFixed(1)}x my average)`+(bf?`, and my strongest format is "${bf.l.toLowerCase()}"`:'')+`. Found with PeakPost, free and private.`;
+  $('#tw').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(summary);
+
+  const hm=$('#hm');hm.innerHTML='<div></div>'+[...Array(24)].map((_,h)=>`<div class="l" style="justify-content:center">${h%3===0?hr(h).replace(' ',''):''}</div>`).join('');
+  ORDER.forEach((d,ri)=>{
+    hm.insertAdjacentHTML('beforeend',`<div class="l">${DAYS[d]}</div>`);
+    for(let h=0;h<24;h++){const c=g[d][h],v=c.n?c.a/mx:0;
+      const col=c.n?`hsl(${255-225*v} 95% ${22+38*v}%)`:'rgba(37,48,90,.35)';
+      hm.insertAdjacentHTML('beforeend',`<div class="c" style="background:${col};animation-delay:${(ri*.05+h*.025).toFixed(2)}s" title="${DAYS[d]} ${hr(h)}: ${c.n?fmt(c.a)+' avg, '+c.n+' posts':'no posts'}"></div>`)}
+  });
+
+  const gm=Math.max(...groups.map(x=>x.a),1);
+  $('#fmt').innerHTML=groups.map(x=>`<div class="bar"><div><b>${x.l}</b><span>${fmt(x.a)} avg · ${x.n} posts</span></div><div class="track"><div class="fill" data-w="${(x.a/gm*100).toFixed(1)}"></div></div></div>`).join('')||'<p class="lead">Not enough posts in each format yet.</p>';
+  $('#top').innerHTML=top.map((p,i)=>`<li style="animation-delay:${i*.08}s"><p>${esc(p.text.replace(/https?:\/\/t\.co\/\w+/g,'').trim()||'(media post)')}</p><small>${p.likes.toLocaleString()} likes · ${p.rts.toLocaleString()} reposts · ${p.d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}</small></li>`).join('');
+  $('#res').scrollIntoView({behavior:'smooth'});
+  setTimeout(()=>document.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%'),500);
+}
+function count(sel,to,dec,suf=''){
+  const el=$(sel),t0=performance.now(),D=1400;
+  (function f(t){const p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3),v=to*e;
+    el.textContent=(dec?v.toFixed(dec):Math.round(v).toLocaleString())+suf;
+    if(p<1)requestAnimationFrame(f)})(t0);
+}
+$('#copy').onclick=async e=>{try{await navigator.clipboard.writeText(summary);e.target.textContent='Copied'}catch{e.target.textContent='Select and copy from the Share button'}setTimeout(()=>e.target.textContent='Copy summary',1800)};
+</script>
+</body>
+</html>
